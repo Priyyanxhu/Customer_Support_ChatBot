@@ -1,0 +1,8 @@
+Department,Budget,Actual,Variance,Status,AI Root-Cause Attribution
+"Engineering & R&D",620000,785000,+165000,"Critical Overrun","Unanticipated LLM GPU cluster compute surge during Q3 model fine-tuning."
+"Marketing & Growth",280000,257000,-23000,"Under Budget","Deferred European roadshow sponsorships to Q4."
+"Sales & RevOps",190000,204000,+14000,"Within Tolerance","Additional sales enablement CRM software seats for new hires."
+"General & Administrative",160000,174500,+14500,"Within Tolerance","Legal audit fees for annual SOC 2 Type II compliance renewal."
+"Customer Support & Success",140000,132000,-8000,"On Target","OmniFlow AI automated triage reduced support contractor overtime."
+"Product & Design",120000,126000,+6000,"On Target","Figma Enterprise licensing consolidation."
+

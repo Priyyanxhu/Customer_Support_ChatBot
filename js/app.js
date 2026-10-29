@@ -721,8 +721,21 @@ const OmniApp = {
         </div>
       </div>
 
-      <div class="datasets-section-title">📈 Finance Anomalies & IT Ops Runbooks</div>
+      <div class="datasets-section-title">📈 Finance Operations & IT Ops Runbooks</div>
       <div class="datasets-grid">
+        <div class="dataset-card">
+          <div class="dataset-card-header">
+            <div class="dataset-card-title">Q3 Enterprise General Ledger</div>
+            <span class="dataset-card-badge badge-csv">CSV</span>
+          </div>
+          <div class="dataset-card-desc">6-department budget vs. actuals ledger: R&D compute surge, Marketing CAC, Sales seats, G&A SOC 2 compliance, and Support automation savings.</div>
+          <div class="dataset-card-meta"><span>6 Departments</span><span>Variance Attribution</span></div>
+          <div class="dataset-card-actions">
+            <button class="btn btn-outline" onclick="OmniApp.downloadDatasetFile('datasets/finance/enterprise_general_ledger_q3.csv', 'enterprise_general_ledger_q3.csv')">Download CSV</button>
+            <button class="btn btn-primary" onclick="OmniApp.loadDatasetToModule('finance', 'ledger')">View in Finance</button>
+          </div>
+        </div>
+
         <div class="dataset-card">
           <div class="dataset-card-header">
             <div class="dataset-card-title">Corporate Expense Anomalies</div>
@@ -875,14 +888,18 @@ const OmniApp = {
       this.switchTab('recruitment');
       this.showToast("Loaded Dataset 4A: Elena Rostova (Staff AI Engineer, 94% Match)");
     } else if (moduleName === 'finance') {
-      const data = OmniStorage.getData();
-      if (!data.financeReporting || !data.financeReporting.departmentVariances || data.financeReporting.departmentVariances.length === 0) {
-        const benchmark = OmniStorage.getBenchmarkData();
-        data.financeReporting = benchmark.financeReporting;
-        OmniStorage.saveData(data);
+      if (window.FinanceModule && typeof FinanceModule.loadPreset === 'function') {
+        FinanceModule.loadPreset(datasetKey === 'anomalies' ? 'anomalies' : 'q3_ledger');
+      } else {
+        const data = OmniStorage.getData();
+        if (!data.financeReporting || !data.financeReporting.departmentVariances || data.financeReporting.departmentVariances.length === 0) {
+          const benchmark = OmniStorage.getBenchmarkData();
+          data.financeReporting = benchmark.financeReporting;
+          OmniStorage.saveData(data);
+        }
       }
       this.switchTab('finance');
-      this.showToast("Loaded Finance Reporting & Corporate Anomalies Dataset");
+      this.showToast(datasetKey === 'anomalies' ? "Loaded Corporate Expense Anomalies Dataset ($50.6k)" : "Loaded Q3 Enterprise General Ledger Dataset");
     } else if (moduleName === 'itops') {
       this.switchTab('itops');
       this.showToast("Loaded IT Operations Incidents & Runbooks Dataset");

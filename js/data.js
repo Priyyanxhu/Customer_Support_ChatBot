@@ -562,18 +562,51 @@ const OMNI_PRODUCTION_CLEAN = {
     onboardingPipeline: []
   },
   financeReporting: {
-    period: "Current Fiscal Quarter",
+    period: "Q3 2026 Financial Review",
     summaryMetrics: {
-      totalBudget: 0,
-      totalActual: 0,
-      varianceAmount: 0,
-      variancePercent: 0,
-      direction: "Balanced",
-      anomaliesDetected: 0
+      totalBudget: 1250000,
+      totalActual: 1420500,
+      varianceAmount: 170500,
+      variancePercent: 13.6,
+      direction: "Over Budget",
+      anomaliesDetected: 3
     },
-    departmentVariances: [],
-    anomalies: [],
-    executiveNarrative: "General Ledger and ERP sync connected. Ingest transaction files or execute an automated GL audit to generate variance commentary."
+    departmentVariances: [
+      { dept: "Engineering & R&D", budget: 620000, actual: 785000, variance: 165000, pct: 26.6, status: "Critical Overrun", reason: "Unanticipated LLM GPU cluster compute surge during Q3 model fine-tuning." },
+      { dept: "Marketing & Growth", budget: 280000, actual: 257000, variance: -23000, pct: -8.2, status: "Under Budget", reason: "Deferred European roadshow sponsorship to Q4." },
+      { dept: "Sales & RevOps", budget: 190000, actual: 204000, variance: 14000, pct: 7.4, status: "Within Tolerance", reason: "Additional sales enablement software licenses for new hires." },
+      { dept: "General & Administrative", budget: 160000, actual: 174500, variance: 14500, pct: 9.1, status: "Within Tolerance", reason: "Legal audit fees for annual SOC 2 renewal." }
+    ],
+    anomalies: [
+      {
+        id: "ANOM-101",
+        type: "Duplicate Expense Submission",
+        severity: "High",
+        amount: "$1,840.00",
+        parties: "Employee #418 & Employee #502",
+        desc: "Two distinct expense reports submitted with identical receipt image for client dinner at Le Bernardin.",
+        recommendedAction: "Auto-hold reimbursement; request manager clarification."
+      },
+      {
+        id: "ANOM-102",
+        type: "Weekend High-Value Wire Request",
+        severity: "Critical",
+        amount: "$48,500.00",
+        parties: "Vendor 'Skyward Media Group'",
+        desc: "Wire transfer initiated on Sunday outside business hours; vendor bank details updated 48 hrs prior.",
+        recommendedAction: "Freeze payment execution; require dual CFO authentication."
+      },
+      {
+        id: "ANOM-103",
+        type: "Recurring Ghost Subscription",
+        severity: "Medium",
+        amount: "$350.00/mo",
+        parties: "SaaS vendor 'DesignPulse Pro'",
+        desc: "Monthly charge active for past 6 months with zero logged logins or API calls from licensed users.",
+        recommendedAction: "Auto-trigger subscription cancellation workflow."
+      }
+    ],
+    executiveNarrative: "Operational expenditures for Q3 closed at $1,420,500 against an authorized budget of $1,250,000 (+13.6% net variance). The primary cost driver was Engineering & R&D (+26.6%), fueled by accelerated GPU cluster provisioning for the enterprise LLM release."
   },
   itOps: {
     activeIncidents: [],
