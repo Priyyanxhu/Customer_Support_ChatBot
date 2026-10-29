@@ -15,7 +15,11 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf',
   '.txt': 'text/plain',
   '.ico': 'image/x-icon',
-  '.csv': 'text/csv'
+  '.csv': 'text/csv',
+  '.wasm': 'application/wasm',
+  '.webp': 'image/webp',
+  '.bin': 'application/octet-stream',
+  '.gz': 'application/gzip'
 };
 
 const server = http.createServer((req, res) => {
