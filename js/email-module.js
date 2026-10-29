@@ -305,7 +305,7 @@ const EmailModule = {
     body.innerHTML = `
       <div class="upload-tabs" style="display: flex; gap: 8px; margin-bottom: 15px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
         <button id="emailTabBtnUpload" class="upload-tab-btn active btn btn-sm btn-outline" onclick="EmailModule.switchUploadTab('file')">
-          📄 Upload Email (.eml, .txt, .json, .msg, .pdf)
+          📄 Upload Email or Tickets (.csv, .eml, .txt, .json, .msg, .pdf)
         </button>
         <button id="emailTabBtnPaste" class="upload-tab-btn btn btn-sm btn-outline" onclick="EmailModule.switchUploadTab('paste')">
           ✍️ Type or Paste Message
@@ -314,14 +314,14 @@ const EmailModule = {
 
       <!-- Tab 1: File Upload -->
       <div id="emailFileUploadSection">
-        <input type="file" id="emailFileInput" accept=".eml,.msg,.txt,.json,.pdf,.html" style="display:none;" onchange="EmailModule.handleFileSelect(event)">
+        <input type="file" id="emailFileInput" accept=".csv,.eml,.msg,.txt,.json,.pdf,.html" style="display:none;" onchange="EmailModule.handleFileSelect(event)">
         
         <div class="upload-dropzone" id="emailDropzone" onclick="document.getElementById('emailFileInput').click()" ondragover="EmailModule.handleDragOver(event)" ondragleave="EmailModule.handleDragLeave(event)" ondrop="EmailModule.handleFileDrop(event)" style="border: 2px dashed var(--border-light); border-radius: 8px; padding: 25px; text-align: center; cursor: pointer; background: var(--bg-surface-elevated);">
           <div class="dropzone-icon-circle" style="font-size: 32px; margin-bottom: 8px;">✉️</div>
-          <h4 style="margin: 0 0 6px 0;">Click to browse or drop an email file</h4>
-          <p style="margin: 0 0 12px 0; font-size: 13px; color: var(--text-muted);">Supports .EML (Gmail/Outlook export), .TXT, .JSON, or .PDF customer messages</p>
+          <h4 style="margin: 0 0 6px 0;">Click to browse or drop an email or CSV dataset</h4>
+          <p style="margin: 0 0 12px 0; font-size: 13px; color: var(--text-muted);">Supports .CSV (Support Ticket Benchmarks), .EML (Gmail/Outlook export), .TXT, .JSON, or .PDF customer messages</p>
           <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('emailFileInput').click();">
-            Choose Email File
+            Choose Email or CSV File
           </button>
         </div>
 
@@ -559,12 +559,115 @@ const EmailModule = {
     };
   },
 
+  parseCSVRows(text) {
+    const lines = [];
+    let row = [];
+    let inQuotes = false;
+    let currentToken = '';
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const nextChar = text[i + 1];
+
+      if (char === '"') {
+        if (inQuotes && nextChar === '"') {
+          currentToken += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        row.push(currentToken.trim());
+        currentToken = '';
+      } else if ((char === '\r' || char === '\n') && !inQuotes) {
+        if (char === '\r' && nextChar === '\n') i++;
+        row.push(currentToken.trim());
+        if (row.some(c => c.length > 0)) {
+          lines.push(row);
+        }
+        row = [];
+        currentToken = '';
+      } else {
+        currentToken += char;
+      }
+    }
+    if (currentToken.length > 0 || row.length > 0) {
+      row.push(currentToken.trim());
+      if (row.some(c => c.length > 0)) lines.push(row);
+    }
+    return lines;
+  },
+
+  parseCSVTickets(csvText, fileName = '') {
+    const rows = this.parseCSVRows(csvText);
+    if (rows.length < 2) return [];
+
+    const headers = rows[0].map(h => h.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'));
+    
+    const findCol = (candidates) => {
+      return headers.findIndex(h => candidates.some(c => h.includes(c)));
+    };
+
+    const subjectCol = findCol(['subject', 'title', 'issue', 'ticket_type', 'summary', 'topic']);
+    const bodyCol = findCol(['body', 'description', 'message', 'query', 'text', 'preview', 'content', 'details', 'comment']);
+    const fromCol = findCol(['from', 'email', 'contact', 'customer', 'name', 'user', 'author']);
+    const deptCol = findCol(['department', 'dept', 'queue', 'category', 'group']);
+    const urgencyCol = findCol(['urgency', 'priority', 'impact', 'severity', 'sla']);
+
+    const parsedTickets = [];
+    // Ingest up to 25 tickets at once to avoid bloating UI
+    const maxRows = Math.min(rows.length, 25);
+
+    for (let i = 1; i < maxRows; i++) {
+      const row = rows[i];
+      if (!row || row.length === 0 || row.every(cell => !cell || !cell.trim())) continue;
+
+      let rawSubject = (subjectCol !== -1 && row[subjectCol]) ? row[subjectCol].trim() : '';
+      let rawBody = (bodyCol !== -1 && row[bodyCol]) ? row[bodyCol].trim() : '';
+      let rawFrom = (fromCol !== -1 && row[fromCol]) ? row[fromCol].trim() : '';
+
+      if (!rawBody && !rawSubject) continue;
+
+      if (!rawSubject) {
+        rawSubject = rawBody.slice(0, 65) + (rawBody.length > 65 ? '...' : '');
+      }
+      if (!rawBody) {
+        rawBody = rawSubject;
+      }
+      if (!rawFrom) {
+        rawFrom = `Enterprise Client #${i} <client_${i}@customer-portal.com>`;
+      }
+
+      const ticket = this.parseAndClassifyEmail(rawBody, rawSubject, rawFrom);
+      
+      // Override department / urgency if provided in CSV
+      if (deptCol !== -1 && row[deptCol] && row[deptCol].trim().length > 2 && isNaN(Number(row[deptCol]))) {
+        ticket.department = row[deptCol].trim();
+        ticket.suggestedQueue = `${ticket.department} [Queue: High Priority]`;
+      }
+      if (urgencyCol !== -1 && row[urgencyCol]) {
+        const u = row[urgencyCol].toString().toLowerCase();
+        if (u.includes('crit') || u === '1' || u.includes('p1')) {
+          ticket.urgency = "Critical (SLA: 15m)";
+          ticket.urgencyLevel = "critical";
+        } else if (u.includes('high') || u === '2' || u.includes('p2')) {
+          ticket.urgency = "High (SLA: 2h)";
+          ticket.urgencyLevel = "high";
+        }
+      }
+
+      parsedTickets.push(ticket);
+    }
+
+    return parsedTickets;
+  },
+
   async processUploadedEmail(file) {
     SoundFX.executeStep();
     const btn = document.getElementById('emailExtractBtn');
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-inline"></span> Ingesting Email...`;
+      btn.innerHTML = `<span class="spinner-inline"></span> Ingesting Inbound Data...`;
     }
     OmniApp.showToast(`Ingesting ${file.name} through NLP pipeline...`);
 
@@ -585,17 +688,30 @@ const EmailModule = {
       console.error("Email extraction error:", err);
     }
 
-    const newEmail = this.parseAndClassifyEmail(extractedText, file.name.replace(/\.[^/.]+$/, ""));
+    const isCSV = file.name.toLowerCase().endsWith('.csv') || (extractedText.includes(',') && extractedText.includes('\n'));
+    let newEmails = [];
+
+    if (isCSV) {
+      newEmails = this.parseCSVTickets(extractedText, file.name);
+    }
+
+    if (newEmails.length === 0) {
+      const single = this.parseAndClassifyEmail(extractedText, file.name.replace(/\.[^/.]+$/, ""));
+      newEmails = [single];
+    }
+
     const data = OmniStorage.getData();
-    data.emails.unshift(newEmail);
+    // Prepend new ingested tickets to top of inbox
+    data.emails = [...newEmails, ...(data.emails || [])];
     OmniStorage.saveData(data);
-    this.currentEmail = newEmail;
+    this.currentEmail = newEmails[0];
+
     OmniApp.closeModal();
     this.render();
     SoundFX.success();
-    OmniApp.showToast(`Email ${newEmail.id} classified: ${newEmail.intent} under ${newEmail.department}!`);
-    OmniApp.logActivity("Support", `Ingested customer email: ${newEmail.subject} (${newEmail.sentiment})`, "NLP Triage");
-    OmniApp.incrementAutomations();
+    OmniApp.showToast(`Successfully ingested ${newEmails.length} customer ticket(s) from ${file.name}!`);
+    OmniApp.logActivity("Support", `Ingested ${newEmails.length} customer ticket(s) from ${file.name}`, "NLP Triage");
+    OmniApp.incrementAutomations(newEmails.length);
   },
 
   processCustomEmail() {
