@@ -290,29 +290,312 @@ const EmailModule = {
     }, 600);
   },
 
+  uploadedEmailFile: null,
+  activeUploadTab: 'file',
+
   openCustomEmailModal() {
+    this.uploadedEmailFile = null;
+    this.activeUploadTab = 'file';
     const modal = document.getElementById('customInputModal');
     const title = document.getElementById('customModalTitle');
     const body = document.getElementById('customModalBody');
     if (!modal) return;
 
-    title.textContent = "Classify Custom Inbound Email";
+    title.textContent = "Classify & Triage Inbound Email";
     body.innerHTML = `
-      <p class="modal-sub">Type or paste any customer message or inquiry to see the AI classify sentiment, urgency, department, and generate an instant reply:</p>
-      <div style="margin-bottom: 12px;">
-        <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Subject</label>
-        <input id="customEmailSubject" class="form-input" placeholder="e.g., Immediate cancellation request - unacceptable downtime" />
+      <div class="upload-tabs" style="display: flex; gap: 8px; margin-bottom: 15px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+        <button id="emailTabBtnUpload" class="upload-tab-btn active btn btn-sm btn-outline" onclick="EmailModule.switchUploadTab('file')">
+          📄 Upload Email (.eml, .txt, .json, .msg, .pdf)
+        </button>
+        <button id="emailTabBtnPaste" class="upload-tab-btn btn btn-sm btn-outline" onclick="EmailModule.switchUploadTab('paste')">
+          ✍️ Type or Paste Message
+        </button>
       </div>
-      <div>
-        <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Email Body</label>
-        <textarea id="customEmailBody" class="form-textarea" rows="6" placeholder="e.g., We experienced 4 hours of downtime yesterday during our peak sales event. Our CEO is demanding a full refund and termination of our annual agreement."></textarea>
+
+      <!-- Tab 1: File Upload -->
+      <div id="emailFileUploadSection">
+        <input type="file" id="emailFileInput" accept=".eml,.msg,.txt,.json,.pdf,.html" style="display:none;" onchange="EmailModule.handleFileSelect(event)">
+        
+        <div class="upload-dropzone" id="emailDropzone" onclick="document.getElementById('emailFileInput').click()" ondragover="EmailModule.handleDragOver(event)" ondragleave="EmailModule.handleDragLeave(event)" ondrop="EmailModule.handleFileDrop(event)" style="border: 2px dashed var(--border-light); border-radius: 8px; padding: 25px; text-align: center; cursor: pointer; background: var(--bg-surface-elevated);">
+          <div class="dropzone-icon-circle" style="font-size: 32px; margin-bottom: 8px;">✉️</div>
+          <h4 style="margin: 0 0 6px 0;">Click to browse or drop an email file</h4>
+          <p style="margin: 0 0 12px 0; font-size: 13px; color: var(--text-muted);">Supports .EML (Gmail/Outlook export), .TXT, .JSON, or .PDF customer messages</p>
+          <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('emailFileInput').click();">
+            Choose Email File
+          </button>
+        </div>
+
+        <div id="emailSelectedFileBox" style="display:none; margin-top: 10px;"></div>
       </div>
-      <div class="modal-buttons-row">
-        <button class="btn btn-primary" onclick="EmailModule.processCustomEmail()">Classify & Generate Reply</button>
+
+      <!-- Tab 2: Paste Raw Text -->
+      <div id="emailPasteSection" style="display:none;">
+        <p class="modal-sub" style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Paste any customer support ticket, Gmail thread, or customer complaint below:</p>
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Subject</label>
+          <input id="customEmailSubject" class="form-input" placeholder="e.g., CRITICAL: Double billed $36,000 and service disrupted during annual renewal" style="width: 100%;" />
+        </div>
+        <div>
+          <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Email Body / Message</label>
+          <textarea id="customEmailBody" class="form-textarea" rows="6" placeholder="Paste incoming email body with customer comments..." style="width: 100%;"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-buttons-row" style="margin-top: 15px; display: flex; justify-content: flex-end; gap: 8px;">
+        <button id="emailExtractBtn" class="btn btn-primary" onclick="EmailModule.processSelectedFileOrText()">
+          Classify & Generate Reply
+        </button>
         <button class="btn btn-outline" onclick="OmniApp.closeModal()">Cancel</button>
       </div>
     `;
     modal.classList.add('active');
+  },
+
+  switchUploadTab(tab) {
+    this.activeUploadTab = tab;
+    const fileSec = document.getElementById('emailFileUploadSection');
+    const pasteSec = document.getElementById('emailPasteSection');
+    const tabFile = document.getElementById('emailTabBtnUpload');
+    const tabPaste = document.getElementById('emailTabBtnPaste');
+
+    if (fileSec && pasteSec) {
+      fileSec.style.display = tab === 'file' ? 'block' : 'none';
+      pasteSec.style.display = tab === 'paste' ? 'block' : 'none';
+    }
+    if (tabFile && tabPaste) {
+      tabFile.classList.toggle('active', tab === 'file');
+      tabPaste.classList.toggle('active', tab === 'paste');
+    }
+  },
+
+  handleDragOver(e) {
+    e.preventDefault();
+    const dz = document.getElementById('emailDropzone');
+    if (dz) dz.style.borderColor = 'var(--accent-indigo)';
+  },
+
+  handleDragLeave(e) {
+    const dz = document.getElementById('emailDropzone');
+    if (dz) dz.style.borderColor = 'var(--border-light)';
+  },
+
+  handleFileDrop(e) {
+    e.preventDefault();
+    const dz = document.getElementById('emailDropzone');
+    if (dz) dz.style.borderColor = 'var(--border-light)';
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      this.setUploadedFile(e.dataTransfer.files[0]);
+    }
+  },
+
+  handleFileSelect(e) {
+    if (e.target && e.target.files && e.target.files.length > 0) {
+      this.setUploadedFile(e.target.files[0]);
+    }
+  },
+
+  setUploadedFile(file) {
+    this.uploadedEmailFile = file;
+    const dz = document.getElementById('emailDropzone');
+    const fileBox = document.getElementById('emailSelectedFileBox');
+    if (dz) dz.style.display = 'none';
+
+    if (fileBox) {
+      const sizeKb = (file.size / 1024).toFixed(1);
+      fileBox.style.display = 'block';
+      fileBox.innerHTML = `
+        <div class="selected-file-badge" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg-surface-elevated); border: 1px solid var(--border-light); border-radius: 6px;">
+          <div class="selected-file-info" style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 24px;">✉️</span>
+            <div>
+              <strong>${file.name}</strong>
+              <div style="font-size: 12px; color: var(--text-muted);">${sizeKb} KB • Ready for NLP Classification</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="EmailModule.clearUploadedFile(event)">Remove</button>
+        </div>
+      `;
+    }
+    SoundFX.tick();
+  },
+
+  clearUploadedFile(e) {
+    if (e) e.stopPropagation();
+    this.uploadedEmailFile = null;
+    const dz = document.getElementById('emailDropzone');
+    const fileBox = document.getElementById('emailSelectedFileBox');
+    const input = document.getElementById('emailFileInput');
+    if (dz) dz.style.display = 'block';
+    if (fileBox) {
+      fileBox.style.display = 'none';
+      fileBox.innerHTML = '';
+    }
+    if (input) input.value = '';
+  },
+
+  processSelectedFileOrText() {
+    if (this.activeUploadTab === 'file') {
+      if (!this.uploadedEmailFile) {
+        alert("Please select or drop an email file first.");
+        return;
+      }
+      this.processUploadedEmail(this.uploadedEmailFile);
+    } else {
+      this.processCustomEmail();
+    }
+  },
+
+  parseAndClassifyEmail(rawText, subjectHint = '', fromHint = '') {
+    const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+    let extractedSubject = subjectHint;
+    let extractedFrom = fromHint;
+    let body = rawText;
+
+    // Check for standard RFC headers
+    const fromMatch = rawText.match(/^From[:\s]+([^\n\r]+)/im);
+    if (fromMatch) extractedFrom = fromMatch[1].trim();
+
+    const subjMatch = rawText.match(/^Subject[:\s]+([^\n\r]+)/im);
+    if (subjMatch) extractedSubject = subjMatch[1].trim();
+
+    if (!extractedSubject && lines.length > 0) {
+      extractedSubject = lines[0].slice(0, 75);
+    }
+    if (!extractedSubject) extractedSubject = "Inbound Customer Inquiry";
+    if (!extractedFrom) extractedFrom = "Client Operations <client@enterprise-client.com>";
+
+    const lower = (extractedSubject + ' ' + body).toLowerCase();
+
+    // 1. Intent Classification
+    let dept = "Customer Support";
+    let intent = "General Support Request";
+    let urgency = "Medium (SLA: 4h)";
+    let urgencyLevel = "medium";
+    let sentiment = "Neutral";
+    let sentimentScore = 0.0;
+
+    if (lower.includes("billed") || lower.includes("billing") || lower.includes("refund") || lower.includes("charged") || lower.includes("invoice") || lower.includes("debit") || lower.includes("dispute") || lower.includes("overcharge")) {
+      dept = "Tier-2 Billing Operations";
+      intent = "Billing Dispute & Refund Reconciliation";
+      urgency = "Critical (SLA: 15m)";
+      urgencyLevel = "critical";
+      sentiment = "Frustrated";
+      sentimentScore = -0.85;
+    } else if (lower.includes("downtime") || lower.includes("outage") || lower.includes("down") || lower.includes("crash") || lower.includes("500 error") || lower.includes("api failure") || lower.includes("broken") || lower.includes("redis")) {
+      dept = "DevOps & Infrastructure SRE";
+      intent = "Production Service Outage / Incident";
+      urgency = "Critical (SLA: 20m)";
+      urgencyLevel = "critical";
+      sentiment = "Urgent";
+      sentimentScore = -0.75;
+    } else if (lower.includes("demo") || lower.includes("pricing") || lower.includes("quote") || lower.includes("enterprise plan") || lower.includes("procurement") || lower.includes("sales call") || lower.includes("seats")) {
+      dept = "Enterprise Sales & Solutions";
+      intent = "Commercial Opportunity & Demo Request";
+      urgency = "High (SLA: 2h)";
+      urgencyLevel = "high";
+      sentiment = "Inquisitive";
+      sentimentScore = 0.65;
+    } else if (lower.includes("soc-2") || lower.includes("soc2") || lower.includes("iso 27001") || lower.includes("gdpr") || lower.includes("dpa") || lower.includes("compliance") || lower.includes("security audit")) {
+      dept = "Legal, Privacy & Compliance";
+      intent = "Regulatory & Security Audit Request";
+      urgency = "High (SLA: 4h)";
+      urgencyLevel = "high";
+      sentiment = "Professional";
+      sentimentScore = 0.15;
+    } else if (lower.includes("cancel") || lower.includes("unacceptable") || lower.includes("lawsuit") || lower.includes("escalate") || lower.includes("terrible") || lower.includes("furious")) {
+      dept = "Executive Customer Success";
+      intent = "Account Escalation / Churn Risk";
+      urgency = "Critical (SLA: 15m)";
+      urgencyLevel = "critical";
+      sentiment = "Hostile / High Churn Risk";
+      sentimentScore = -0.92;
+    } else if (lower.includes("thank") || lower.includes("great") || lower.includes("awesome") || lower.includes("love") || lower.includes("appreciate")) {
+      dept = "Customer Success";
+      intent = "Customer Feedback & Gratitude";
+      urgency = "Normal (SLA: 24h)";
+      urgencyLevel = "normal";
+      sentiment = "Satisfied";
+      sentimentScore = 0.88;
+    }
+
+    // Extract customer contact name
+    let senderName = "Valued Customer";
+    const nameMatch = extractedFrom.match(/^([^<@\n]+)/);
+    if (nameMatch && nameMatch[1].trim().length > 1) {
+      senderName = nameMatch[1].trim().replace(/["']/g, '');
+    }
+
+    // Generate Context-Aware Smart Reply
+    let autoDraftedReply = '';
+    const randId = `EML-${Math.floor(600 + Math.random() * 400)}`;
+
+    if (intent.includes("Billing")) {
+      autoDraftedReply = `Dear ${senderName},\n\nThank you for alerting us regarding "${extractedSubject}".\n\nWe sincerely apologize for this billing discrepancy. I have personally escalated ticket #${randId} to our Tier-2 Finance Operations team with high-priority status.\n\nOur financial controllers are conducting a direct ledger audit to verify the duplicate charge and issue an immediate refund credit. You will receive an official transaction confirmation and root-cause summary within 15 minutes.\n\nWarm regards,\nOmniFlow Billing & Finance Operations Team`;
+    } else if (intent.includes("Outage")) {
+      autoDraftedReply = `Dear ${senderName},\n\nThank you for reporting the incident regarding "${extractedSubject}".\n\nOur Site Reliability Engineering (SRE) team has acknowledged ticket #${randId} and identified the system anomaly. Our on-call engineers are executing remediation runbooks right now to restore standard operations.\n\nWe will update you with incident status within 20 minutes.\n\nSincerely,\nOmniFlow Cloud Infrastructure SRE Team`;
+    } else if (intent.includes("Commercial") || intent.includes("Sales")) {
+      autoDraftedReply = `Hello ${senderName},\n\nThank you for your interest in OmniFlow AI Enterprise Platform!\n\nWe would be delighted to arrange a customized technical deep dive and live operations demo for your team regarding "${extractedSubject}". I have assigned your inquiry to our Solutions Architecture group under reference #${randId}.\n\nPlease let us know what days and times this week work best for an introductory executive walkthrough.\n\nBest regards,\nOmniFlow Enterprise Sales Team`;
+    } else if (intent.includes("Security") || intent.includes("Compliance")) {
+      autoDraftedReply = `Dear ${senderName},\n\nThank you for reaching out regarding our annual compliance certifications for "${extractedSubject}".\n\nOmniFlow maintains strict adherence to ISO/IEC 27001:2022 and SOC-2 Type II standards. I have initiated ticket #${randId} with our Information Security & Compliance office to generate your customized audit package.\n\nOur team will deliver the requested compliance documentation to your vendor portal shortly.\n\nSincerely,\nOmniFlow Governance & Compliance Office`;
+    } else {
+      autoDraftedReply = `Dear ${senderName},\n\nThank you for reaching out to OmniFlow Operations regarding "${extractedSubject}".\n\nWe have logged your request under ticket #${randId}. A dedicated specialist from our ${dept} team is reviewing your message and will provide you with a resolution shortly.\n\nBest regards,\nOmniFlow Customer Operations Support`;
+    }
+
+    return {
+      id: randId,
+      from: extractedFrom,
+      subject: extractedSubject,
+      receivedTime: "Just now",
+      department: dept,
+      suggestedQueue: `${dept} [Queue: High Priority]`,
+      intent,
+      sentiment,
+      sentimentScore,
+      urgency,
+      urgencyLevel,
+      body,
+      aiSummary: `Customer inquiry from ${senderName} regarding "${extractedSubject}". Classified under ${dept} with ${sentiment} sentiment (${sentimentScore > 0 ? '+' : ''}${sentimentScore.toFixed(2)} polarity). Priority target assigned: ${urgency}.`,
+      autoDraftedReply
+    };
+  },
+
+  async processUploadedEmail(file) {
+    SoundFX.executeStep();
+    const btn = document.getElementById('emailExtractBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-inline"></span> Ingesting Email...`;
+    }
+    OmniApp.showToast(`Ingesting ${file.name} through NLP pipeline...`);
+
+    let extractedText = '';
+
+    try {
+      if (window.OmniFileExtractor) {
+        const extraction = await OmniFileExtractor.extractText(file, ({ status, progress }) => {
+          if (progress === 25 || progress === 50 || progress === 75 || progress === 100) {
+            OmniApp.showToast(`${status} (${Math.round(progress)}%)`);
+          }
+        });
+        extractedText = extraction.text || '';
+      } else {
+        extractedText = await OmniFileExtractor.readAsText(file);
+      }
+    } catch (err) {
+      console.error("Email extraction error:", err);
+    }
+
+    const newEmail = this.parseAndClassifyEmail(extractedText, file.name.replace(/\.[^/.]+$/, ""));
+    const data = OmniStorage.getData();
+    data.emails.unshift(newEmail);
+    OmniStorage.saveData(data);
+    this.currentEmail = newEmail;
+    OmniApp.closeModal();
+    this.render();
+    SoundFX.success();
+    OmniApp.showToast(`Email ${newEmail.id} classified: ${newEmail.intent} under ${newEmail.department}!`);
+    OmniApp.logActivity("Support", `Ingested customer email: ${newEmail.subject} (${newEmail.sentiment})`, "NLP Triage");
+    OmniApp.incrementAutomations();
   },
 
   processCustomEmail() {
@@ -326,48 +609,7 @@ const EmailModule = {
       return;
     }
 
-    const lower = (subj + " " + body).toLowerCase();
-    let dept = "Customer Support";
-    let intent = "General Inquiry";
-    let urgency = "Medium (SLA: 4h)";
-    let urgencyLevel = "medium";
-    let sentiment = "Neutral";
-    let sentimentScore = 0.0;
-
-    if (lower.includes("refund") || lower.includes("cancel") || lower.includes("downtime") || lower.includes("unacceptable") || lower.includes("angry") || lower.includes("terrible")) {
-      dept = "Customer Success Escalations";
-      intent = "Churn Risk / Cancellation Dispute";
-      urgency = "Critical (SLA: 30m)";
-      urgencyLevel = "critical";
-      sentiment = "Frustrated";
-      sentimentScore = -0.85;
-    } else if (lower.includes("demo") || lower.includes("pricing") || lower.includes("quote") || lower.includes("buy") || lower.includes("enterprise")) {
-      dept = "Enterprise Sales";
-      intent = "Commercial Opportunity";
-      urgency = "High (SLA: 2h)";
-      urgencyLevel = "high";
-      sentiment = "Delighted";
-      sentimentScore = 0.70;
-    }
-
-    const randId = `EML-${Math.floor(600 + Math.random() * 400)}`;
-    const newEmail = {
-      id: randId,
-      from: "User Inbound <client@external.com>",
-      subject: subj,
-      receivedTime: "Just now",
-      department: dept,
-      suggestedQueue: `${dept} High Priority`,
-      intent,
-      sentiment,
-      sentimentScore,
-      urgency,
-      urgencyLevel,
-      body,
-      aiSummary: `Customer contacted regarding "${subj}". Classified under ${dept} with ${sentiment} sentiment.`,
-      autoDraftedReply: `Dear Customer,\n\nThank you for reaching out regarding "${subj}".\n\nI have reviewed your message with our senior team. We take this very seriously and are already addressing the points you raised. A dedicated specialist has been assigned to your ticket (#${randId}).\n\nWe will update you within the hour.\n\nWarm regards,\nOmniFlow Operations Team`
-    };
-
+    const newEmail = this.parseAndClassifyEmail(body, subj);
     const data = OmniStorage.getData();
     data.emails.unshift(newEmail);
     OmniStorage.saveData(data);
@@ -375,7 +617,7 @@ const EmailModule = {
     OmniApp.closeModal();
     this.render();
     SoundFX.success();
-    OmniApp.showToast(`Email ${randId} classified under ${dept}!`);
+    OmniApp.showToast(`Email ${newEmail.id} classified: ${newEmail.intent}!`);
     OmniApp.incrementAutomations();
   }
 };

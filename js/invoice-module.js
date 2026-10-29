@@ -790,36 +790,22 @@ const InvoiceModule = {
     const btn = document.getElementById('invoiceExtractBtn');
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-inline"></span> Initializing Neural OCR...`;
+      btn.innerHTML = `<span class="spinner-inline"></span> Initializing Neural Extractor...`;
     }
-    OmniApp.showToast(`Starting OCR ingestion on ${file.name}...`);
-
-    const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp|bmp|tiff)$/i.test(file.name);
-    const isText = file.type.includes('text') || file.name.endsWith('.txt') || file.name.endsWith('.json') || file.name.endsWith('.csv');
+    OmniApp.showToast(`Starting neural extraction on ${file.name}...`);
 
     let extractedText = '';
 
     try {
-      if (isImage) {
-        if (window.Tesseract) {
-          OmniApp.showToast(`Analyzing image pixels via Tesseract OCR...`);
-          const preprocessed = await this.preprocessImageForOCR(file);
-          const result = await Tesseract.recognize(preprocessed, 'eng', {
-            logger: (m) => {
-              if (m.status === 'recognizing text') {
-                const pct = Math.round((m.progress || 0) * 100);
-                if (btn) btn.innerHTML = `<span class="spinner-inline"></span> Scanning OCR... ${pct}%`;
-                if (pct === 25 || pct === 50 || pct === 75) {
-                  OmniApp.showToast(`Neural OCR progress: ${pct}%`);
-                }
-              }
-            }
-          });
-          extractedText = result && result.data ? result.data.text : '';
-        } else {
-          OmniApp.showToast(`Tesseract OCR not yet initialized. Processing metadata.`);
-        }
-      } else if (isText) {
+      if (window.OmniFileExtractor) {
+        const extraction = await OmniFileExtractor.extractText(file, ({ status, progress }) => {
+          if (btn) btn.innerHTML = `<span class="spinner-inline"></span> ${Math.round(progress)}% OCR`;
+          if (progress === 25 || progress === 50 || progress === 75 || progress === 100) {
+            OmniApp.showToast(`${status} (${Math.round(progress)}%)`);
+          }
+        });
+        extractedText = extraction.text || '';
+      } else {
         extractedText = await new Promise((resolve) => {
           const reader = new FileReader();
           reader.onload = (e) => resolve(e.target.result);
@@ -829,7 +815,7 @@ const InvoiceModule = {
       }
     } catch (err) {
       console.error("OCR extraction error:", err);
-      OmniApp.showToast(`OCR Engine Notice: ${err.message || 'Processing fallback'}`);
+      OmniApp.showToast(`Extraction notice: ${err.message || 'Processing fallback'}`);
     }
 
     const parsed = this.parseInvoiceFromText(extractedText, file.name, file.size);
