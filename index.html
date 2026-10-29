@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlow AI • Autonomous Enterprise Operations Platform</title>
+  <meta name="description" content="Unified AI automation platform for business operations: extracting invoice data, classifying customer emails, processing contracts, recruitment screening, financial reporting, and IT self-healing.">
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css?v=dual_currency_v1">
+</head>
+<body>
+  <div class="bg-ambient-layer"></div>
+
+  <!-- Global Application Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group" onclick="OmniApp.switchTab('overview')">
+        <div class="brand-icon-wrapper">
+          <div class="brand-icon-glow"></div>
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="brand-text-block">
+          <div class="brand-name-row">
+            <span class="brand-text">OmniFlow</span>
+            <span class="brand-text-gradient">AI</span>
+          </div>
+          <span class="brand-badge"><span class="badge-dot-live"></span>Enterprise Operations Mesh</span>
+        </div>
+      </div>
+
+      <!-- Department Navigation Switcher -->
+      <nav class="nav-tabs-wrapper" aria-label="Department Workspaces">
+        <button class="nav-tab-btn active" data-tab="overview">
+          <span class="nav-tab-icon">📊</span>
+          <span class="nav-tab-label">Overview</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="invoices">
+          <span class="nav-tab-icon">🧾</span>
+          <span class="nav-tab-label">Invoices</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="emails">
+          <span class="nav-tab-icon">✉️</span>
+          <span class="nav-tab-label">Emails</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="documents">
+          <span class="nav-tab-icon">📄</span>
+          <span class="nav-tab-label">Documents</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="recruitment">
+          <span class="nav-tab-icon">👥</span>
+          <span class="nav-tab-label">Recruitment</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="finance">
+          <span class="nav-tab-icon">📈</span>
+          <span class="nav-tab-label">Finance</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="itops">
+          <span class="nav-tab-icon">⚙️</span>
+          <span class="nav-tab-label">IT Ops</span>
+        </button>
+      </nav>
+
+      <!-- System Health Indicator & Quick Controls -->
+      <div class="header-status-group">
+        <button id="salesPitchModalBtn" class="pitch-toggle-btn" title="Open Client Pitch Deck & ROI Calculator" onclick="OmniApp.openPitchModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 7h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM10 4h4v3h-4V4z"/></svg>
+          <span class="pitch-btn-label">Pitch & ROI</span>
+        </button>
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Light / Dark Mode" onclick="OmniApp.toggleTheme()">
+          <svg id="themeLightIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="themeDarkIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label">Light</span>
+        </button>
+        <button id="soundToggleBtn" class="sound-toggle-btn" title="Toggle Sound FX (Web Audio)" onclick="OmniApp.toggleSound()">
+          <svg id="soundOnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="soundOffIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <span class="sound-label">Audio On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspaces Container -->
+  <main class="main-content">
+    <!-- 1. Executive Overview Tab -->
+    <section id="tab-overview" class="module-view active">
+      <div id="overviewModuleContainer"></div>
+    </section>
+
+    <!-- 2. Invoices Tab (Finance AP) -->
+    <section id="tab-invoices" class="module-view">
+      <div id="invoiceModuleContainer"></div>
+    </section>
+
+    <!-- 3. Customer Emails Tab (Support & Ops) -->
+    <section id="tab-emails" class="module-view">
+      <div id="emailModuleContainer"></div>
+    </section>
+
+    <!-- 4. Document Processing Tab (Legal & Compliance) -->
+    <section id="tab-documents" class="module-view">
+      <div id="documentModuleContainer"></div>
+    </section>
+
+    <!-- 5. Recruitment & Onboarding Tab (HR / People Ops) -->
+    <section id="tab-recruitment" class="module-view">
+      <div id="recruitmentModuleContainer"></div>
+    </section>
+
+    <!-- 6. Finance Reporting & Anomalies Tab (Finance Ops) -->
+    <section id="tab-finance" class="module-view">
+      <div id="financeModuleContainer"></div>
+    </section>
+
+    <!-- 7. IT Operations & Runbooks Tab (IT & DevOps) -->
+    <section id="tab-itops" class="module-view">
+      <div id="itOpsModuleContainer"></div>
+    </section>
+  </main>
+
+  <!-- Floating Operations Copilot Launcher -->
+  <button id="copilotFab" class="copilot-fab" aria-label="Open AI Operations Copilot">
+    <span class="copilot-fab-pulse"></span>
+    <span class="copilot-fab-glow"></span>
+    <div class="copilot-fab-inner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>OmniFlow Copilot</span>
+      <span class="fab-ai-sparkle">✦</span>
+    </div>
+  </button>
+
+  <!-- Operations Copilot Drawer -->
+  <aside id="copilotDrawer" class="copilot-drawer" aria-label="Cross-Department Operations Copilot">
+    <div class="copilot-header">
+      <div class="copilot-header-title">
+        <span class="copilot-status-dot"></span>
+        <span>OmniFlow Operations Copilot</span>
+      </div>
+      <button id="copilotCloseBtn" class="icon-btn" title="Close Copilot">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div id="copilotChatBody" class="copilot-chat-body"></div>
+
+    <div class="copilot-input-bar">
+      <button id="copilotVoiceBtn" class="icon-btn" title="Voice Input (Speech-to-Text)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <input id="copilotInput" class="copilot-input" type="text" placeholder="Ask Copilot (e.g., 'Extract Apex invoice', 'Flush Redis')..." />
+      <button id="copilotSendBtn" class="icon-btn" title="Send Command">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Reusable Custom Input & Batch Run Modal -->
+  <div id="customInputModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <h3 id="customModalTitle">Modal Title</h3>
+        <button class="icon-btn" onclick="OmniApp.closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="customModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Element -->
+  <div id="appToast" class="app-toast"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js?v=dual_currency_v1"></script>
+  <script src="js/audio.js?v=dual_currency_v1"></script>
+  <script src="js/invoice-module.js?v=dual_currency_v1"></script>
+  <script src="js/email-module.js?v=dual_currency_v1"></script>
+  <script src="js/document-module.js?v=dual_currency_v1"></script>
+  <script src="js/recruitment-module.js?v=dual_currency_v1"></script>
+  <script src="js/finance-module.js?v=dual_currency_v1"></script>
+  <script src="js/itops-module.js?v=dual_currency_v1"></script>
+  <script src="js/copilot.js?v=dual_currency_v1"></script>
+  <script src="js/app.js?v=dual_currency_v1"></script>
+</body>
+</html>

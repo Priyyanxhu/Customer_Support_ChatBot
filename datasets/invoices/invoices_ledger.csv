@@ -1,0 +1,6 @@
+invoice_id,vendor,category,issue_date,due_date,subtotal,tax,total,po_matched,fraud_risk,confidence_score
+INV-2026-7740,Nexus Cloud Infrastructure LLC,GPU Cloud Compute & Networking,2026-10-24,2026-11-23,21850.0,0.0,21850.0,True,Low Risk,99.2
+INV-2026-4412,Sentinel Defense Systems Inc.,Cybersecurity & SaaS Licensing,2026-10-26,2026-11-10,16750.0,0.0,16750.0,True,Low Risk,98.9
+INV-2026-8491,Apex Cloud Infrastructure Inc.,SaaS & Cloud Hosting,2026-10-15,2026-11-14,14250.0,0.0,14250.0,True,Low Risk,98.7
+INV-2026-3190,Starlight Global Logistics & Freight,Logistics & Supply Chain,2026-10-20,2026-11-04,3820.5,0.0,3820.5,True,Medium Risk Flag,94.2
+INV-2026-1048,Vertex Modern Workspace Supplies,Office & Facilities,2026-10-24,2026-11-23,845.2,69.73,914.93,False,Low Risk,96.5

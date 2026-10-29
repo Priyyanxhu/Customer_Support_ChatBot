@@ -1,0 +1,10 @@
+BILATERAL CONFIDENTIALITY AGREEMENT - AURORA BIOTECH LTD.
+
+SECTION 1: DEFINITIONS AND STANDARD OF CARE
+"Confidential Information" refers to all proprietary technical data, trade secrets, software architecture, and financial models disclosed by Disclosing Party to Receiving Party.
+
+SECTION 2: OBLIGATIONS OF CONFIDENTIALITY
+The Receiving Party agrees to protect the Confidential Information using the same degree of care it uses for its own confidential materials, but not less than reasonable care. Confidential Information shall not be disclosed to any third party except employees with a legitimate need-to-know.
+
+SECTION 3: TERM AND SURVIVAL
+The confidentiality obligations under this Agreement shall survive for a period of three (3) years from the date of final disclosure.

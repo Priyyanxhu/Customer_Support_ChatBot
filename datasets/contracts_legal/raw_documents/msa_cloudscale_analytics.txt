@@ -1,0 +1,7 @@
+MASTER SERVICES AGREEMENT (MSA) - CLOUDSCALE ANALYTICS
+
+SECTION 8: LIMITATION OF LIABILITY AND INDEMNIFICATION
+8.1 Direct Damages: Except for breaches of Section 6 (Confidentiality) and Section 9 (Intellectual Property), each party's aggregate liability under this Agreement shall not exceed the total fees paid in the preceding twelve (12) months.
+8.2 Uncapped Liability: NOTWITHSTANDING ANYTHING TO THE CONTRARY, NEITHER PARTY SHALL BE SUBJECT TO ANY MONETARY LIMITATION OF LIABILITY WHATSOEVER FOR ANY BREACH OF CONFIDENTIAL INFORMATION, DATA PRIVACY OBLIGATIONS, OR REPUTATIONAL HARM.
+8.3 Governing Law: This Agreement shall be governed in all respects by the laws of the State of Delaware, without reference to conflict of laws principles.
+8.4 Cancellation for Convenience: Customer may terminate this agreement upon 90 days prior written notice subject to a 50% early termination fee of all remaining contract term value.

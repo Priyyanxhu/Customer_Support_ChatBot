@@ -1,0 +1,4 @@
+anomaly_id,type,severity,amount,parties_involved,date_detected,description,action_taken
+ANOM-101,Duplicate Expense Submission,High,1840.0,Employee #418 & Employee #502,2026-10-18,Two distinct expense reports submitted with identical receipt image for client dinner at Le Bernardin.,Auto-hold reimbursement; request manager clarification.
+ANOM-102,Weekend High-Value Wire Request,Critical,48500.0,Vendor 'Skyward Media Group',2026-10-25 02:14 AM,Wire transfer initiated on Sunday outside business hours; vendor bank details updated 48 hrs prior.,Freeze payment execution; require dual CFO authentication.
+ANOM-103,Recurring Ghost Subscription,Medium,350.0,SaaS vendor 'DesignPulse Pro',Monthly Active (6 mos),Monthly charge active for past 6 months with zero logged logins or API calls from licensed users.,Auto-trigger subscription cancellation workflow.

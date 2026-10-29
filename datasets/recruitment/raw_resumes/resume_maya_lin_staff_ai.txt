@@ -1,0 +1,18 @@
+MAYA LIN — Full-Stack AI Engineer
+Email: maya.lin.dev@gmail.com | Portfolio: mayalin.ai
+
+SUMMARY:
+7 years of experience engineering high-performance web applications and enterprise LLM pipelines.
+
+CORE SKILLS:
+TypeScript, Next.js, Python, PyTorch, LangChain, PostgreSQL, Redis, Kubernetes, Docker, AWS.
+
+PROFESSIONAL EXPERIENCE:
+Staff Software Engineer | Voxel AI (2022 - Present)
+- Engineered multi-agent AI search mesh used by 45,000 monthly active enterprise users.
+- Reduced end-to-end latency by 42% through streaming server-sent events (SSE) and token caching.
+Senior Frontend Engineer | DataCraft Labs (2019 - 2022)
+- Built data visualization workbench using React, D3.js, and WebGL.
+
+EDUCATION:
+B.S. in Computer Science | University of California, Berkeley

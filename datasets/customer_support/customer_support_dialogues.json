@@ -1,0 +1,51 @@
+[
+  {
+    "conversation_id": "CONV-001",
+    "customer_name": "David Miller",
+    "turns": [
+      {
+        "role": "user",
+        "text": "Hi, where is my order ORD-9824? It was supposed to be delivered yesterday."
+      },
+      {
+        "role": "assistant",
+        "text": "Hello David! Let me look up order ORD-9824 for you right now."
+      },
+      {
+        "role": "system",
+        "action": "Lookup order ORD-9824",
+        "status": "Out for Delivery (Courier: FedEx, Tracking: 7894019283)"
+      },
+      {
+        "role": "assistant",
+        "text": "Your order #ORD-9824 contains the Aura ANC Wireless Headphones. It is currently Out for Delivery with FedEx and scheduled to arrive today by 4:30 PM."
+      },
+      {
+        "role": "user",
+        "text": "Great, thanks! Can I change the drop-off to the back porch?"
+      },
+      {
+        "role": "assistant",
+        "text": "I've added delivery instruction 'Leave at back porch' directly to the FedEx courier dispatch note for you!"
+      }
+    ]
+  },
+  {
+    "conversation_id": "CONV-002",
+    "customer_name": "Samantha Wu",
+    "turns": [
+      {
+        "role": "user",
+        "text": "I opened the box and the mechanical keyboard has a broken spacebar switch. I want to exchange it."
+      },
+      {
+        "role": "assistant",
+        "text": "I'm so sorry to hear that! Defective items are covered under our 100% Free Replacement Guarantee."
+      },
+      {
+        "role": "assistant",
+        "text": "I have created warranty replacement RMA #RMA-8491. A prepaid USPS return label has been emailed to you, and a brand new replacement unit has been queued for shipment today."
+      }
+    ]
+  }
+]

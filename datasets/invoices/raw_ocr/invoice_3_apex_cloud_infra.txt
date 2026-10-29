@@ -1,0 +1,15 @@
+APEX CLOUD INFRASTRUCTURE INC.
+Invoice No: INV-2026-8491
+Date: October 15, 2026 | Due: November 14, 2026
+Purchase Order: PO-8849-APEX | Terms: Net 30
+Billed to: OmniFlow Global Enterprise Inc.
+
+Items:
+1. Dedicated GPU Compute Cluster (8x NVIDIA H100) - 744 hrs @ $14.50 = $10,788.00
+2. High-Throughput NVMe Object Storage (40 TB) - 40 units @ $28.00 = $1,120.00
+3. Enterprise SLA Support & Private VPC Direct Connect - 1 unit @ $2,342.00 = $2,342.00
+
+Subtotal: $14,250.00
+Tax: $0.00
+Total Due: $14,250.00
+ACH Wire: Bank of America | Routing: 121000358 | Acct: ****8849

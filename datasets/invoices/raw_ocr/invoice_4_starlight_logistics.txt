@@ -1,0 +1,12 @@
+STARLIGHT GLOBAL LOGISTICS & FREIGHT
+Invoice #: INV-2026-3190
+Issue Date: 2026-10-20 | Due Date: 2026-11-04
+PO Reference: PO-7192-STAR
+Remit to: Starlight Global Freight LLC
+
+Line Items:
+- Express Air Freight Consignment (HK -> SFO): 2 @ $1,650.00 = $3,300.00
+- Customs Clearing Brokerage & Airport Handling: 1 @ $520.50 = $520.50
+
+Total Amount: $3,820.50 USD
+Notice: Banking information changed effective Oct 2026.

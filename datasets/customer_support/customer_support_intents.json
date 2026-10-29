@@ -1,0 +1,89 @@
+{
+  "intents": [
+    {
+      "tag": "track_order",
+      "patterns": [
+        "Where is my package?",
+        "Track my order ORD-9824",
+        "When will my shipment arrive?",
+        "Check delivery status",
+        "Status of my recent purchase"
+      ],
+      "responses": [
+        "I can help track your order! Please enter your 4-digit Order ID (e.g., ORD-9824).",
+        "Here is the live transit tracking for your order:"
+      ],
+      "context": [
+        "order_tracking"
+      ]
+    },
+    {
+      "tag": "return_refund",
+      "patterns": [
+        "I want a refund",
+        "How do I return an item?",
+        "Item is defective, can I get my money back?",
+        "Start a return process",
+        "Refund policy details"
+      ],
+      "responses": [
+        "We offer a 30-day hassle-free return window! Would you like me to generate a prepaid return shipping label?",
+        "I can initiate your return request right away. What is your order number?"
+      ],
+      "context": [
+        "returns"
+      ]
+    },
+    {
+      "tag": "billing_issue",
+      "patterns": [
+        "I was billed twice",
+        "Why was I charged extra?",
+        "Cancel recurring charge",
+        "Need invoice copy",
+        "Payment method failed"
+      ],
+      "responses": [
+        "I understand your concern about billing. Let me check your account transactions immediately.",
+        "Our billing reconciliation agent has been notified and can issue an immediate correction or credit."
+      ],
+      "context": [
+        "billing"
+      ]
+    },
+    {
+      "tag": "product_inquiry",
+      "patterns": [
+        "Do you have wireless noise cancelling headphones?",
+        "What are the specs on the Aura Smartwatch?",
+        "Tell me about mechanical keyboard switches",
+        "Recommend a study desk lamp",
+        "In stock items"
+      ],
+      "responses": [
+        "We carry top-rated audio, wearables, and productivity essentials with 2-day priority dispatch!",
+        "Here are the product specifications and verified reviews:"
+      ],
+      "context": [
+        "catalog"
+      ]
+    },
+    {
+      "tag": "human_escalation",
+      "patterns": [
+        "Talk to a human",
+        "Speak with live agent",
+        "Operator please",
+        "Escalate to manager",
+        "I want to talk to customer service representative"
+      ],
+      "responses": [
+        "Connecting you with our next available Tier-2 Support Specialist. Average wait time is under 2 minutes.",
+        "I have flagged this ticket for immediate human agent escalation with full conversational history attached."
+      ],
+      "context": [
+        "live_support"
+      ]
+    }
+  ]
+}

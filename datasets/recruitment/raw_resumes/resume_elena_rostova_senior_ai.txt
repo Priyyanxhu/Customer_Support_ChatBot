@@ -1,0 +1,20 @@
+PROFESSIONAL SUMMARY:
+Senior AI Infrastructure Engineer with 8 years of experience building distributed model training clusters, real-time RAG pipelines, and autonomous agent orchestration systems.
+
+TECHNICAL EXPERTISE:
+- Languages & Frameworks: Python, PyTorch, TypeScript, Go, FastAPI, Next.js, C++
+- Distributed Systems & AI: Ray, vLLM, LangChain, LlamaIndex, Triton Inference Server, Kubernetes, Docker, Kafka
+- Cloud & Databases: AWS (EKS, EC2 H100), GCP, PostgreSQL, pgvector, Qdrant, Redis
+
+EXPERIENCE:
+Staff AI Platform Engineer | Cerebrum AI Labs (2022 - Present)
+- Designed and operated a multi-agent RAG workflow handling 12,000 requests/minute with p99 latency < 180ms.
+- Decreased GPU inference compute expenses by 38% through vLLM dynamic batching and INT8 quantization.
+- Mentored a distributed team of 9 engineers across San Francisco and London.
+
+Senior Backend Engineer | Apex FinTech Solutions (2018 - 2022)
+- Built event-driven transaction ledger processing $45M daily volume using Go and Apache Kafka.
+
+EDUCATION:
+M.S. in Computer Science | Stanford University (GPA 3.9)
+B.S. in Electrical Engineering & CS | University of Michigan

@@ -1,0 +1,225 @@
+[
+  {
+    "id": "INV-2026-7740",
+    "vendor": "Nexus Cloud Infrastructure LLC",
+    "vendorCategory": "GPU Cloud Compute & Networking",
+    "vendorAddress": "100 Federal Street, 28th Floor, Boston, MA 02110",
+    "taxId": "US-04-3910582",
+    "invoiceNumber": "INV-2026-7740",
+    "poNumber": "PO-9920-NEXUS",
+    "poMatched": true,
+    "issueDate": "2026-10-24",
+    "dueDate": "2026-11-23",
+    "paymentTerms": "Net 30",
+    "currency": "USD",
+    "subtotal": 21850.0,
+    "taxRate": 0.0,
+    "taxAmount": 0.0,
+    "total": 21850.0,
+    "fraudRisk": "Low Risk",
+    "fraudNote": "Bank routing and PO reference fully verified with AP master record.",
+    "confidenceScore": 99.2,
+    "lineItems": [
+      {
+        "desc": "Dedicated NVIDIA HGX H100 8-GPU Node (720 hrs @ $22.50/hr)",
+        "qty": 720,
+        "unitPrice": 22.5,
+        "amount": 16200.0,
+        "glCode": "GL-6100 (Hosting)"
+      },
+      {
+        "desc": "NVLink Multi-Node Interconnect Fabric (400 Gbps)",
+        "qty": 1,
+        "unitPrice": 2400.0,
+        "amount": 2400.0,
+        "glCode": "GL-6100 (Hosting)"
+      },
+      {
+        "desc": "Distributed Ceph Object Storage Cluster (50 TB)",
+        "qty": 50,
+        "unitPrice": 35.0,
+        "amount": 1750.0,
+        "glCode": "GL-6100 (Hosting)"
+      },
+      {
+        "desc": "24/7 Enterprise Tier-1 Support SLA",
+        "qty": 1,
+        "unitPrice": 1500.0,
+        "amount": 1500.0,
+        "glCode": "GL-6110 (Support)"
+      }
+    ],
+    "remitDetails": "ACH: Silicon Valley Bank | Routing: 121140399 | Acct: 884920194",
+    "rawText": "NEXUS CLOUD INFRASTRUCTURE LLC\n100 Federal Street, 28th Floor, Boston, MA 02110\nTax ID: US-04-3910582\nInvoice Number: INV-2026-7740\nPurchase Order: PO-9920-NEXUS\nIssue Date: 2026-10-24 | Due Date: 2026-11-23 | Terms: Net 30\nBilled to: OmniFlow Enterprise Operations Inc.\n\nItemized Billing:\n1. Dedicated NVIDIA HGX H100 8-GPU Node (720 hrs @ $22.50/hr) = $16,200.00\n2. NVLink Multi-Node Interconnect Fabric (400 Gbps) = $2,400.00\n3. Distributed Ceph Object Storage Cluster (50 TB) = $1,750.00\n4. 24/7 Enterprise Tier-1 Support SLA = $1,500.00\n\nSubtotal: $21,850.00\nState Sales Tax (0.0% Exempt): $0.00\nTotal Due: $21,850.00 USD\nRemit via ACH: Silicon Valley Bank | Routing: 121140399 | Acct: 884920194"
+  },
+  {
+    "id": "INV-2026-4412",
+    "vendor": "Sentinel Defense Systems Inc.",
+    "vendorCategory": "Cybersecurity & SaaS Licensing",
+    "vendorAddress": "450 Lexington Ave, Suite 1200, New York, NY 10017",
+    "taxId": "US-13-8829104",
+    "invoiceNumber": "INV-2026-4412",
+    "poNumber": "PO-3310-SENT",
+    "poMatched": true,
+    "issueDate": "2026-10-26",
+    "dueDate": "2026-11-10",
+    "paymentTerms": "Net 15",
+    "currency": "USD",
+    "subtotal": 16750.0,
+    "taxRate": 0.0,
+    "taxAmount": 0.0,
+    "total": 16750.0,
+    "fraudRisk": "Low Risk",
+    "fraudNote": "Matching PO and vendor contract on file.",
+    "confidenceScore": 98.9,
+    "lineItems": [
+      {
+        "desc": "Enterprise Endpoint Detection & Response (500 agent seats @ $18.00/mo)",
+        "qty": 500,
+        "unitPrice": 18.0,
+        "amount": 9000.0,
+        "glCode": "GL-6200 (Security Software)"
+      },
+      {
+        "desc": "Cloud Security Posture Management (CSPM) Core Scanner",
+        "qty": 1,
+        "unitPrice": 3500.0,
+        "amount": 3500.0,
+        "glCode": "GL-6200 (Security Software)"
+      },
+      {
+        "desc": "24/7 Managed SOC Incident Monitoring Service",
+        "qty": 1,
+        "unitPrice": 4250.0,
+        "amount": 4250.0,
+        "glCode": "GL-6210 (Security Services)"
+      }
+    ],
+    "remitDetails": "Wire Transfer: JPMorgan Chase | Routing: 021000021 | Acct: 994019283",
+    "rawText": "SENTINEL DEFENSE SYSTEMS INC.\n450 Lexington Ave, Suite 1200, New York, NY 10017\nTax ID: US-13-8829104\nInvoice Number: INV-2026-4412\nPurchase Order: PO-3310-SENT\nIssue Date: 2026-10-26 | Due Date: 2026-11-10 | Terms: Net 15\nBilled to: OmniFlow Operations Dept.\n\nLine Items:\n- Enterprise Endpoint Detection & Response (500 agent seats @ $18.00/mo) = $9,000.00\n- Cloud Security Posture Management (CSPM) Core Scanner = $3,500.00\n- 24/7 Managed SOC Incident Monitoring Service = $4,250.00\n\nSubtotal: $16,750.00\nTax: $0.00\nTotal Amount Payable: $16,750.00 USD\nWire Transfer: JPMorgan Chase | Routing: 021000021 | Acct: 994019283"
+  },
+  {
+    "id": "INV-2026-8491",
+    "vendor": "Apex Cloud Infrastructure Inc.",
+    "vendorCategory": "SaaS & Cloud Hosting",
+    "vendorAddress": "500 Howard Street, Suite 400, San Francisco, CA 94105",
+    "taxId": "US-84-9201948",
+    "invoiceNumber": "INV-2026-8491",
+    "poNumber": "PO-8849-APEX",
+    "poMatched": true,
+    "issueDate": "2026-10-15",
+    "dueDate": "2026-11-14",
+    "paymentTerms": "Net 30",
+    "currency": "USD",
+    "subtotal": 14250.0,
+    "taxRate": 0.0,
+    "taxAmount": 0.0,
+    "total": 14250.0,
+    "fraudRisk": "Low Risk",
+    "fraudNote": "Bank account details match verified vendor master record.",
+    "confidenceScore": 98.7,
+    "lineItems": [
+      {
+        "desc": "Dedicated GPU Compute Cluster (8x NVIDIA H100) - Oct 2026",
+        "qty": 744,
+        "unitPrice": 14.5,
+        "amount": 10788.0,
+        "glCode": "GL-6100 (Hosting)"
+      },
+      {
+        "desc": "High-Throughput NVMe Object Storage (40 TB)",
+        "qty": 40,
+        "unitPrice": 28.0,
+        "amount": 1120.0,
+        "glCode": "GL-6100 (Hosting)"
+      },
+      {
+        "desc": "Enterprise SLA Support & Private VPC Direct Connect",
+        "qty": 1,
+        "unitPrice": 2342.0,
+        "amount": 2342.0,
+        "glCode": "GL-6110 (Support)"
+      }
+    ],
+    "remitDetails": "ACH Wire: Bank of America | Routing: 121000358 | Acct: ****8849",
+    "rawText": "APEX CLOUD INFRASTRUCTURE INC.\nInvoice No: INV-2026-8491\nDate: October 15, 2026 | Due: November 14, 2026\nPurchase Order: PO-8849-APEX | Terms: Net 30\nBilled to: OmniFlow Global Enterprise Inc.\n\nItems:\n1. Dedicated GPU Compute Cluster (8x NVIDIA H100) - 744 hrs @ $14.50 = $10,788.00\n2. High-Throughput NVMe Object Storage (40 TB) - 40 units @ $28.00 = $1,120.00\n3. Enterprise SLA Support & Private VPC Direct Connect - 1 unit @ $2,342.00 = $2,342.00\n\nSubtotal: $14,250.00\nTax: $0.00\nTotal Due: $14,250.00\nACH Wire: Bank of America | Routing: 121000358 | Acct: ****8849"
+  },
+  {
+    "id": "INV-2026-3190",
+    "vendor": "Starlight Global Logistics & Freight",
+    "vendorCategory": "Logistics & Supply Chain",
+    "vendorAddress": "1200 Logistics Blvd, Atlanta, GA 30320",
+    "taxId": "US-58-2940192",
+    "invoiceNumber": "INV-2026-3190",
+    "poNumber": "PO-7192-STAR",
+    "poMatched": true,
+    "issueDate": "2026-10-20",
+    "dueDate": "2026-11-04",
+    "paymentTerms": "Net 15",
+    "currency": "USD",
+    "subtotal": 3820.5,
+    "taxRate": 0.0,
+    "taxAmount": 0.0,
+    "total": 3820.5,
+    "fraudRisk": "Medium Risk Flag",
+    "fraudNote": "Vendor routing number was recently updated in portal 3 days ago. Secondary verification advised.",
+    "confidenceScore": 94.2,
+    "lineItems": [
+      {
+        "desc": "Express Air Freight Consignment (Hong Kong to SFO Hub)",
+        "qty": 2,
+        "unitPrice": 1650.0,
+        "amount": 3300.0,
+        "glCode": "GL-5200 (Freight)"
+      },
+      {
+        "desc": "Customs Clearing Brokerage & Airport Handling",
+        "qty": 1,
+        "unitPrice": 520.5,
+        "amount": 520.5,
+        "glCode": "GL-5210 (Customs)"
+      }
+    ],
+    "remitDetails": "Remit to: Starlight Global Freight LLC | Banking changed Oct 2026",
+    "rawText": "STARLIGHT GLOBAL LOGISTICS & FREIGHT\nInvoice #: INV-2026-3190\nIssue Date: 2026-10-20 | Due Date: 2026-11-04\nPO Reference: PO-7192-STAR\nRemit to: Starlight Global Freight LLC\n\nLine Items:\n- Express Air Freight Consignment (HK -> SFO): 2 @ $1,650.00 = $3,300.00\n- Customs Clearing Brokerage & Airport Handling: 1 @ $520.50 = $520.50\n\nTotal Amount: $3,820.50 USD\nNotice: Banking information changed effective Oct 2026."
+  },
+  {
+    "id": "INV-2026-1048",
+    "vendor": "Vertex Modern Workspace Supplies",
+    "vendorCategory": "Office & Facilities",
+    "vendorAddress": "880 Industrial Way, Austin, TX 78701",
+    "taxId": "US-74-1029481",
+    "invoiceNumber": "INV-2026-1048",
+    "poNumber": "PO-5510-VERT",
+    "poMatched": false,
+    "issueDate": "2026-10-24",
+    "dueDate": "2026-11-23",
+    "paymentTerms": "Net 30",
+    "currency": "USD",
+    "subtotal": 845.2,
+    "taxRate": 8.25,
+    "taxAmount": 69.73,
+    "total": 914.93,
+    "fraudRisk": "Low Risk",
+    "fraudNote": "No PO found for item #2 in ERP system. Requires departmental manager sign-off.",
+    "confidenceScore": 96.5,
+    "lineItems": [
+      {
+        "desc": "Ergonomic Pneumatic Standing Desk Converters (Oak)",
+        "qty": 4,
+        "unitPrice": 185.0,
+        "amount": 740.0,
+        "glCode": "GL-7010 (Office Furniture)"
+      },
+      {
+        "desc": "Recycled Heavy-Duty Desk Organizers & Cable Trays",
+        "qty": 5,
+        "unitPrice": 21.04,
+        "amount": 105.2,
+        "glCode": "GL-7020 (Office Supplies)"
+      }
+    ],
+    "remitDetails": "Standard Check / ACH",
+    "rawText": "VERTEX MODERN WORKSPACE SUPPLIES\nINVOICE: INV-2026-1048\nDate: 10/24/2026 | Net 30\nBilled to: Enterprise Operations Group\n\nItems:\n- Ergonomic Pneumatic Standing Desk Converters (4x) = $740.00\n- Recycled Cable Management Trays (5x) = $105.20\n\nSubtotal: $845.20\nSales Tax (8.25%): $69.73\nTotal Balance Due: $914.93"
+  }
+]

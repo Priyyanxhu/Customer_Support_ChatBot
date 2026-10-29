@@ -1,0 +1,71 @@
+{
+  "activeIncidents": [
+    {
+      "id": "INC-8821",
+      "title": "Frankfurt Kubernetes Node Disk Pressure > 92%",
+      "service": "k8s-worker-fra-04",
+      "severity": "P2 - High",
+      "status": "Auto-Healing In Progress",
+      "assignedBot": "K8s Self-Healing Agent",
+      "stepsTaken": [
+        "Detected disk utilization spike (93.4%) at 04:42 AM",
+        "Executed diagnostic runbook: Found runaway log file in /var/log/containers",
+        "Triggered automated log rotation and ephemeral container prune",
+        "Disk utilization reduced to 34.2% - Cluster health restored"
+      ]
+    },
+    {
+      "id": "INC-8824",
+      "title": "User Locked Out: Okta MFA Token Desynchronization",
+      "service": "Okta Identity Provider",
+      "severity": "P3 - Medium",
+      "status": "Auto-Resolved",
+      "assignedBot": "Identity Automation Bot",
+      "stepsTaken": [
+        "Received ticket from user 'r.cooper@company.com'",
+        "Validated user identity via secondary Slack biometric ping",
+        "Issued automated Okta TOTP factor reset",
+        "Temporary bypass code sent via encrypted SMS - Closed in 42 seconds"
+      ]
+    },
+    {
+      "id": "INC-8829",
+      "title": "Temporary AWS S3 ReadOnly IAM Role Request",
+      "service": "AWS IAM / Security",
+      "severity": "P4 - Low",
+      "status": "Awaiting Manager Approval",
+      "assignedBot": "Access Provisioning Bot",
+      "stepsTaken": [
+        "Contractor 'j.smith' requested temporary bucket access for dataset ingest",
+        "Automated policy generator drafted least-privilege 24-hour scoped IAM role",
+        "Awaiting one-click approval from Engineering Director"
+      ]
+    }
+  ],
+  "runbooks": [
+    {
+      "id": "rb-1",
+      "name": "Emergency Redis Cache Pool Flush & Restart",
+      "target": "redis-cluster-prod",
+      "desc": "Gracefully flushes stale cache keys and cycles connection pools across cluster replicas.",
+      "estTime": "12 seconds",
+      "risk": "Low"
+    },
+    {
+      "id": "rb-2",
+      "name": "Let's Encrypt Wildcard SSL Certificate Auto-Renewal",
+      "target": "*.api.omniflow.internal",
+      "desc": "Executes DNS-01 ACME challenge via Cloudflare API and pushes refreshed certs to Envoy proxies.",
+      "estTime": "18 seconds",
+      "risk": "Low"
+    },
+    {
+      "id": "rb-3",
+      "name": "Employee Offboarding & Access Revocation Sequence",
+      "target": "Identity & SaaS Ecosystem",
+      "desc": "Instantly terminates active sessions across Google, Okta, GitHub, Slack, AWS, and revokes VPN certificates.",
+      "estTime": "8 seconds",
+      "risk": "High (Irreversible)"
+    }
+  ]
+}

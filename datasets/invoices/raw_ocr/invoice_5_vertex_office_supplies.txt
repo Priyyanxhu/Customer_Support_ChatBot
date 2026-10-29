@@ -1,0 +1,12 @@
+VERTEX MODERN WORKSPACE SUPPLIES
+INVOICE: INV-2026-1048
+Date: 10/24/2026 | Net 30
+Billed to: Enterprise Operations Group
+
+Items:
+- Ergonomic Pneumatic Standing Desk Converters (4x) = $740.00
+- Recycled Cable Management Trays (5x) = $105.20
+
+Subtotal: $845.20
+Sales Tax (8.25%): $69.73
+Total Balance Due: $914.93

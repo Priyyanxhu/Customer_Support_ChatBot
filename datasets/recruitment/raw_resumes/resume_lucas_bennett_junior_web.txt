@@ -1,0 +1,16 @@
+OBJECTIVE:
+Enthusiastic Junior Web Developer with 1.5 years experience seeking to transition into full-stack and modern web engineering.
+
+SKILLS:
+HTML5, CSS3, Tailwind, JavaScript, React basics, Git, Figma, WordPress, Bootstrap.
+
+EXPERIENCE:
+Junior Frontend Developer | Horizon Creative Studio (2025 - Present)
+- Developed responsive marketing landing pages and converted Figma UI designs into interactive React templates.
+- Optimized image assets and improved Google Lighthouse performance scores from 65 to 92.
+
+Freelance Web Designer (2024 - 2025)
+- Designed branding collateral and small business Shopify websites.
+
+EDUCATION:
+Associate Degree in Digital Media & Web Design | Portland Community College

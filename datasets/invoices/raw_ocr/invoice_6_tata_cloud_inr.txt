@@ -1,0 +1,16 @@
+TATA CLOUD & IT INFRASTRUCTURE LTD.
+GSTIN: 27AAACT2727Q1ZW | PAN: AAACT2727Q
+Tax Invoice No: INV-2026-IN49
+Date: 22-Oct-2026 | Due: 21-Nov-2026
+Purchase Order: PO-4491-TATA | Place of Supply: Maharashtra (27)
+Billed To: OmniFlow Enterprise Operations Group (India)
+
+Service Description & SAC Code:
+1. Managed Kubernetes GPU Cluster (SAC 998315) - 1 Mo @ ₹4,50,000.00 = ₹4,50,000.00
+2. 24x7 Mission-Critical L3 DevOps SRE Support (SAC 998313) - 1 Mo @ ₹2,75,000.00 = ₹2,75,000.00
+3. Direct Cloud Peering & Data Transit 10 Gbps (SAC 998422) - 1 Mo @ ₹1,20,000.00 = ₹1,20,000.00
+
+Taxable Subtotal: ₹8,45,000.00
+Integrated GST (18% IGST): ₹1,52,100.00
+Total Amount Payable: ₹9,97,100.00 INR (Rupees Nine Lakh Ninety-Seven Thousand One Hundred Only)
+Bank: State Bank of India | Current A/c: 38291048192 | IFSC: SBIN0000300

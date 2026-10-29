@@ -1,0 +1,18 @@
+NEXUS CLOUD INFRASTRUCTURE LLC
+100 Federal Street, 28th Floor, Boston, MA 02110
+Tax ID: US-04-3910582
+Invoice Number: INV-2026-7740
+Purchase Order: PO-9920-NEXUS
+Issue Date: 2026-10-24 | Due Date: 2026-11-23 | Terms: Net 30
+Billed to: OmniFlow Enterprise Operations Inc.
+
+Itemized Billing:
+1. Dedicated NVIDIA HGX H100 8-GPU Node (720 hrs @ $22.50/hr) = $16,200.00
+2. NVLink Multi-Node Interconnect Fabric (400 Gbps) = $2,400.00
+3. Distributed Ceph Object Storage Cluster (50 TB) = $1,750.00
+4. 24/7 Enterprise Tier-1 Support SLA = $1,500.00
+
+Subtotal: $21,850.00
+State Sales Tax (0.0% Exempt): $0.00
+Total Due: $21,850.00 USD
+Remit via ACH: Silicon Valley Bank | Routing: 121140399 | Acct: 884920194

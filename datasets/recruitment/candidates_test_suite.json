@@ -1,0 +1,92 @@
+[
+  {
+    "id": "CAN-01",
+    "name": "Elena Rostova",
+    "email": "elena.rostova@ai-research.org",
+    "targetRole": "Senior AI Platform & Distributed Systems Engineer",
+    "experienceYears": 8,
+    "matchScore": 94,
+    "matchRating": "Exceptional Match (>90%)",
+    "education": "M.S. in Computer Science, Stanford University (GPA 3.9); B.S. in EECS, University of Michigan",
+    "skills": [
+      "Python",
+      "PyTorch",
+      "TypeScript",
+      "Go",
+      "FastAPI",
+      "Ray",
+      "vLLM",
+      "Kubernetes",
+      "Docker",
+      "Kafka",
+      "PostgreSQL",
+      "pgvector",
+      "Qdrant"
+    ],
+    "strengths": "Operated multi-agent RAG workflow handling 12,000 req/min with p99 < 180ms. Cut GPU inference expenses by 38% via vLLM dynamic batching.",
+    "gapFlags": "None identified for senior staff engineering requirements.",
+    "recommendedInterviewQuestions": [
+      "How did you design cache invalidation and vector indexing for the 12k req/min RAG architecture?",
+      "Can you walk through your INT8 dynamic quantization implementation in vLLM?",
+      "Describe your experience leading a distributed team across San Francisco and London."
+    ],
+    "stage": "Offer Extended",
+    "rawResume": "PROFESSIONAL SUMMARY:\nSenior AI Infrastructure Engineer with 8 years of experience building distributed model training clusters, real-time RAG pipelines, and autonomous agent orchestration systems.\n\nTECHNICAL EXPERTISE:\n- Languages & Frameworks: Python, PyTorch, TypeScript, Go, FastAPI, Next.js, C++\n- Distributed Systems & AI: Ray, vLLM, LangChain, LlamaIndex, Triton Inference Server, Kubernetes, Docker, Kafka\n- Cloud & Databases: AWS (EKS, EC2 H100), GCP, PostgreSQL, pgvector, Qdrant, Redis\n\nEXPERIENCE:\nStaff AI Platform Engineer | Cerebrum AI Labs (2022 - Present)\n- Designed and operated a multi-agent RAG workflow handling 12,000 requests/minute with p99 latency < 180ms.\n- Decreased GPU inference compute expenses by 38% through vLLM dynamic batching and INT8 quantization.\n- Mentored a distributed team of 9 engineers across San Francisco and London.\n\nSenior Backend Engineer | Apex FinTech Solutions (2018 - 2022)\n- Built event-driven transaction ledger processing $45M daily volume using Go and Apache Kafka.\n\nEDUCATION:\nM.S. in Computer Science | Stanford University (GPA 3.9)\nB.S. in Electrical Engineering & CS | University of Michigan"
+  },
+  {
+    "id": "CAN-02",
+    "name": "Lucas Bennett",
+    "email": "lucas.bennett.web@gmail.com",
+    "targetRole": "Senior AI Platform Engineer",
+    "experienceYears": 1.5,
+    "matchScore": 48,
+    "matchRating": "Low Match (~50% \u2014 Gap Analysis Test)",
+    "education": "Associate Degree in Digital Media & Web Design, Portland Community College",
+    "skills": [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "React basics",
+      "Git",
+      "Figma",
+      "WordPress",
+      "Bootstrap"
+    ],
+    "strengths": "Responsive marketing landing pages and Figma-to-HTML conversion.",
+    "gapFlags": "Missing 5+ years experience requirement; no distributed systems or Python/PyTorch background; no cloud infrastructure.",
+    "recommendedInterviewQuestions": [
+      "What backend or API technologies have you explored outside of client-side web development?",
+      "Are you open to junior frontend web roles instead of the senior AI platform opening?"
+    ],
+    "stage": "Review - Auto Reject Recommended",
+    "rawResume": "OBJECTIVE:\nEnthusiastic Junior Web Developer with 1.5 years experience seeking to transition into full-stack and modern web engineering.\n\nSKILLS:\nHTML5, CSS3, Tailwind, JavaScript, React basics, Git, Figma, WordPress, Bootstrap.\n\nEXPERIENCE:\nJunior Frontend Developer | Horizon Creative Studio (2025 - Present)\n- Developed responsive marketing landing pages and converted Figma UI designs into interactive React templates.\n- Optimized image assets and improved Google Lighthouse performance scores from 65 to 92.\n\nFreelance Web Designer (2024 - 2025)\n- Designed branding collateral and small business Shopify websites.\n\nEDUCATION:\nAssociate Degree in Digital Media & Web Design | Portland Community College"
+  },
+  {
+    "id": "CAN-03",
+    "name": "Maya Lin",
+    "email": "maya.lin.dev@gmail.com",
+    "targetRole": "Senior AI Full-Stack Engineer",
+    "experienceYears": 7,
+    "matchScore": 96,
+    "matchRating": "Exceptional Match",
+    "education": "B.S. Computer Science, UC Berkeley",
+    "skills": [
+      "Python",
+      "PyTorch",
+      "TypeScript",
+      "Next.js",
+      "Docker",
+      "PostgreSQL",
+      "RAG Systems",
+      "Kubernetes"
+    ],
+    "strengths": "Built end-to-end multi-agent orchestration for enterprise search; reduced inference latency by 42%.",
+    "gapFlags": "Limited mobile app development experience (not required for role).",
+    "recommendedInterviewQuestions": [
+      "Can you walk us through the memory architecture of the RAG system you built at Voxel AI?",
+      "How did you prevent hallucinations when parsing structured JSON from LLM outputs?"
+    ],
+    "stage": "Offer Extended",
+    "rawResume": "MAYA LIN \u2014 Full-Stack AI Engineer\nEmail: maya.lin.dev@gmail.com | Portfolio: mayalin.ai\n\nSUMMARY:\n7 years of experience engineering high-performance web applications and enterprise LLM pipelines.\n\nCORE SKILLS:\nTypeScript, Next.js, Python, PyTorch, LangChain, PostgreSQL, Redis, Kubernetes, Docker, AWS.\n\nPROFESSIONAL EXPERIENCE:\nStaff Software Engineer | Voxel AI (2022 - Present)\n- Engineered multi-agent AI search mesh used by 45,000 monthly active enterprise users.\n- Reduced end-to-end latency by 42% through streaming server-sent events (SSE) and token caching.\nSenior Frontend Engineer | DataCraft Labs (2019 - 2022)\n- Built data visualization workbench using React, D3.js, and WebGL.\n\nEDUCATION:\nB.S. in Computer Science | University of California, Berkeley"
+  }
+]

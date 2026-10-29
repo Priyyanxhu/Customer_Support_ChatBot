@@ -1,0 +1,17 @@
+SENTINEL DEFENSE SYSTEMS INC.
+450 Lexington Ave, Suite 1200, New York, NY 10017
+Tax ID: US-13-8829104
+Invoice Number: INV-2026-4412
+Purchase Order: PO-3310-SENT
+Issue Date: 2026-10-26 | Due Date: 2026-11-10 | Terms: Net 15
+Billed to: OmniFlow Operations Dept.
+
+Line Items:
+- Enterprise Endpoint Detection & Response (500 agent seats @ $18.00/mo) = $9,000.00
+- Cloud Security Posture Management (CSPM) Core Scanner = $3,500.00
+- 24/7 Managed SOC Incident Monitoring Service = $4,250.00
+
+Subtotal: $16,750.00
+Tax: $0.00
+Total Amount Payable: $16,750.00 USD
+Wire Transfer: JPMorgan Chase | Routing: 021000021 | Acct: 994019283
