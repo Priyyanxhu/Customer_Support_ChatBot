@@ -2,9 +2,11 @@
   "name": "omniflow-ai",
   "version": "1.0.0",
   "description": "OmniFlow AI • Autonomous Enterprise Operations Platform",
+  "main": "server.js",
   "scripts": {
-    "start": "python -m http.server 8000 --bind 127.0.0.1",
-    "dev": "python -m http.server 8000 --bind 127.0.0.1",
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "echo 'Static assets ready'",
     "deploy": "npx vercel --prod"
   }
 }
