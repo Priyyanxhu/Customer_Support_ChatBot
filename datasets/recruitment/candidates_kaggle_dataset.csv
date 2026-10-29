@@ -1,0 +1,5 @@
+candidate_id,name,current_title,years_experience,skills,match_score,education,stage
+CAN-101,"Elena Rostova","Staff AI Platform Engineer",8,"Python; PyTorch; TypeScript; Go; Ray; vLLM; Kubernetes; Kafka; pgvector",94,"M.S. in Computer Science, Stanford University","Offer Extended"
+CAN-102,"Marcus Sterling","Senior Distributed Systems Lead",7,"Python; Go; Kubernetes; Docker; Kafka; AWS; Rust; Distributed Systems",88,"B.S. in Computer Engineering, Georgia Tech","Technical Screen"
+CAN-103,"Priya Sharma","Machine Learning Systems Architect",6,"Python; PyTorch; LangChain; Vector DBs; Fast-API; Docker; PostgreSQL",91,"M.S. in Artificial Intelligence, Carnegie Mellon","Final Loop"
+CAN-104,"Lucas Bennett","Junior Web Developer",2,"JavaScript; React; HTML/CSS; Node.js; Tailwind",54,"B.A. in Web Design, University of Washington","Screened - Benchmark"

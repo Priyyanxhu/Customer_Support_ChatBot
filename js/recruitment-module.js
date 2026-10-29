@@ -9,7 +9,11 @@ const RecruitmentModule = {
 
   init() {
     const data = OmniStorage.getData();
-    this.currentCandidate = (data.recruitment && data.recruitment.candidates && data.recruitment.candidates.length > 0) ? data.recruitment.candidates[0] : null;
+    if (!data.recruitment) {
+      data.recruitment = { candidates: [], activeRoles: [], onboardingPipeline: [] };
+      OmniStorage.saveData(data);
+    }
+    this.currentCandidate = (data.recruitment.candidates && data.recruitment.candidates.length > 0) ? data.recruitment.candidates[0] : null;
     this.render();
   },
 
@@ -28,12 +32,44 @@ const RecruitmentModule = {
     if (!container) return;
 
     const data = OmniStorage.getData();
+    if (!data.recruitment) {
+      data.recruitment = { candidates: [], activeRoles: [], onboardingPipeline: [] };
+    }
+
+    if (!this.currentCandidate && data.recruitment.candidates && data.recruitment.candidates.length > 0) {
+      this.currentCandidate = data.recruitment.candidates[0];
+    }
     const can = this.currentCandidate;
-    const role = (data.recruitment && data.recruitment.activeRoles) ? data.recruitment.activeRoles[0] : { title: "Senior AI Engineer", dept: "Engineering", location: "Remote", openSince: "Active", applicants: 0 };
-    const onboarding = (data.recruitment && data.recruitment.onboardingPipeline) ? data.recruitment.onboardingPipeline[0] : null;
+
+    const role = (data.recruitment.activeRoles && data.recruitment.activeRoles.length > 0)
+      ? data.recruitment.activeRoles[0]
+      : { title: "Senior AI Full-Stack Engineer", dept: "Engineering", location: "San Francisco / Remote", openSince: "14 days", applicants: 34 };
+
+    // Safe Onboarding Pipeline initialization
+    let onboarding = (data.recruitment.onboardingPipeline && data.recruitment.onboardingPipeline.length > 0)
+      ? data.recruitment.onboardingPipeline[0]
+      : null;
+
+    if (!onboarding && can) {
+      onboarding = {
+        newHire: can.name,
+        role: role.title,
+        startDate: "2026-11-15",
+        progressPercent: can.stage === 'Offer Extended' ? 75 : 50,
+        steps: [
+          { id: "ob-1", title: "Automated Background & Criminal Check", status: "Completed", timestamp: "Verified via Checkr", autoTrigger: "Checkr API" },
+          { id: "ob-2", title: "DocuSign Offer Letter & NDA Countersigned", status: can.stage === 'Offer Extended' ? "Completed" : "In Progress", timestamp: can.stage === 'Offer Extended' ? "Countersigned Oct 26" : "Awaiting signature", autoTrigger: "DocuSign Webhook" },
+          { id: "ob-3", title: "IT Accounts Provisioned (Okta, Google Workspace, GitHub)", status: can.stage === 'Offer Extended' ? "Completed" : "Scheduled", timestamp: "12 developer licenses staged", autoTrigger: "OmniFlow IT Bot" },
+          { id: "ob-4", title: "Hardware Dispatch (MacBook Pro M3 Max + Monitor)", status: "In Progress", timestamp: "Tracking #UPS-8849", autoTrigger: "FedEx/UPS API" },
+          { id: "ob-5", title: "Day 1 Welcome Calendar & Buddy Sync", status: "Scheduled", timestamp: "Nov 15, 09:00 AM", autoTrigger: "Google Calendar API" }
+        ]
+      };
+      data.recruitment.onboardingPipeline = [onboarding];
+      OmniStorage.saveData(data);
+    }
 
     // Clean Enterprise Empty State when no candidates are in the active review pool
-    if (!data.recruitment || !data.recruitment.candidates || data.recruitment.candidates.length === 0 || !can) {
+    if (!data.recruitment.candidates || data.recruitment.candidates.length === 0 || !can) {
       container.innerHTML = `
         <div class="module-header-row">
           <div>
@@ -162,35 +198,35 @@ const RecruitmentModule = {
           <!-- Candidate Profile Details -->
           <div class="candidate-overview-box">
             <div class="can-header-row">
-              <div class="can-avatar">${can.name.split(' ').map(n=>n[0]).join('')}</div>
+              <div class="can-avatar">${(can.name || 'Candidate').split(' ').map(n=>n[0]).join('')}</div>
               <div class="can-title-block">
-                <h4>${can.name}</h4>
-                <p class="can-current">${can.currentTitle}</p>
-                <span class="can-meta">${can.education} • ${can.experienceYears} Years Industry Experience</span>
+                <h4>${can.name || 'Candidate'}</h4>
+                <p class="can-current">${can.currentTitle || 'Software Professional'}</p>
+                <span class="can-meta">${can.education || 'B.S. in Computer Science'} • ${can.experienceYears || 5} Years Industry Experience</span>
               </div>
             </div>
 
             <!-- Skills Tag Cloud -->
             <div class="can-skills-cloud">
-              ${can.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+              ${(can.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('')}
             </div>
 
             <!-- Match Analysis -->
             <div class="can-analysis-grid">
               <div class="analysis-box">
                 <label>Key Strengths & Differentiators</label>
-                <p>${can.strengths}</p>
+                <p>${can.strengths || 'Extracted from verified resume credentials.'}</p>
               </div>
               <div class="analysis-box">
                 <label>Experience Gaps / Red Flags</label>
-                <p>${can.gapFlags}</p>
+                <p>${can.gapFlags || 'No critical disqualifiers detected.'}</p>
               </div>
             </div>
 
             <!-- AI-Generated Custom Interview Questions -->
             <div class="interview-questions-box">
               <label>AI-Generated Technical & Behavioral Interview Probes:</label>
-              ${can.recommendedInterviewQuestions.length > 0 ? `
+              ${(can.recommendedInterviewQuestions && can.recommendedInterviewQuestions.length > 0) ? `
                 <ul class="questions-list">
                   ${can.recommendedInterviewQuestions.map(q => `
                     <li>
@@ -226,22 +262,22 @@ const RecruitmentModule = {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               Zero-Touch Employee Onboarding Orchestrator
             </div>
-            <span class="badge badge-accent">${onboarding.progressPercent}% Complete</span>
+            <span class="badge badge-accent">${onboarding ? onboarding.progressPercent : 50}% Complete</span>
           </div>
 
           <div class="onboarding-hire-meta">
             <div>
-              <strong>New Hire: ${onboarding.newHire}</strong>
-              <div class="sub-lbl">${onboarding.role} • Start Date: ${onboarding.startDate}</div>
+              <strong>New Hire: ${onboarding ? onboarding.newHire : can.name}</strong>
+              <div class="sub-lbl">${onboarding ? onboarding.role : role.title} • Start Date: ${onboarding ? onboarding.startDate : '2026-11-15'}</div>
             </div>
             <div class="progress-bar-track" style="width: 140px;">
-              <div class="progress-bar-fill" style="width: ${onboarding.progressPercent}%;"></div>
+              <div class="progress-bar-fill" style="width: ${onboarding ? onboarding.progressPercent : 50}%;"></div>
             </div>
           </div>
 
           <!-- Onboarding Steps Timeline -->
           <div class="onboarding-timeline">
-            ${onboarding.steps.map((st, i) => `
+            ${(onboarding && onboarding.steps ? onboarding.steps : []).map((st, i) => `
               <div class="ob-step-row ${st.status.toLowerCase().replace(' ', '-')}">
                 <div class="step-indicator">
                   ${st.status === 'Completed' ? '✓' : st.status === 'In Progress' ? '●' : (i + 1)}
@@ -278,6 +314,22 @@ const RecruitmentModule = {
 
   extendOffer(name) {
     SoundFX.success();
+    const data = OmniStorage.getData();
+    if (this.currentCandidate) {
+      this.currentCandidate.stage = "Offer Extended";
+      const idx = (data.recruitment.candidates || []).findIndex(c => c.id === this.currentCandidate.id);
+      if (idx !== -1) data.recruitment.candidates[idx].stage = "Offer Extended";
+    }
+    if (data.recruitment && data.recruitment.onboardingPipeline && data.recruitment.onboardingPipeline.length > 0) {
+      data.recruitment.onboardingPipeline[0].newHire = name;
+      data.recruitment.onboardingPipeline[0].progressPercent = 75;
+      if (data.recruitment.onboardingPipeline[0].steps && data.recruitment.onboardingPipeline[0].steps[1]) {
+        data.recruitment.onboardingPipeline[0].steps[1].status = "Completed";
+        data.recruitment.onboardingPipeline[0].steps[1].timestamp = "Countersigned today";
+      }
+    }
+    OmniStorage.saveData(data);
+    this.render();
     OmniApp.showToast(`Automated offer letter & equity grant dispatched via DocuSign to ${name}!`);
     OmniApp.incrementAutomations();
   },
@@ -296,7 +348,16 @@ const RecruitmentModule = {
 
   advanceOnboarding() {
     const data = OmniStorage.getData();
+    if (!data.recruitment || !data.recruitment.onboardingPipeline || data.recruitment.onboardingPipeline.length === 0) {
+      this.render();
+      OmniApp.showToast("Onboarding pipeline initialized.");
+      return;
+    }
     const ob = data.recruitment.onboardingPipeline[0];
+    if (!ob || !ob.steps) {
+      this.render();
+      return;
+    }
     const pendingStep = ob.steps.find(s => s.status !== 'Completed');
     if (pendingStep) {
       pendingStep.status = 'Completed';
@@ -348,24 +409,25 @@ const RecruitmentModule = {
         </button>
       </div>
 
-      <!-- Tab 1: File Upload (PDF, DOCX, TXT) -->
+      <!-- Tab 1: File Upload (PDF, DOCX, TXT, CSV, JSON) -->
       <div id="resumeFileUploadSection">
-        <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt" style="display:none;" onchange="RecruitmentModule.handleFileSelect(event)">
+        <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt,.csv,.json" style="display:none;" onchange="RecruitmentModule.handleFileSelect(event)">
         
         <div class="upload-dropzone" id="resumeDropzone" onclick="document.getElementById('resumeFileInput').click()" ondragover="RecruitmentModule.handleDragOver(event)" ondragleave="RecruitmentModule.handleDragLeave(event)" ondrop="RecruitmentModule.handleFileDrop(event)">
           <div class="dropzone-icon-circle">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7.5" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
           </div>
-          <h4>Click to browse or drag & drop Resume PDF</h4>
+          <h4>Click to browse or drag & drop Resume PDF or Candidate Dataset</h4>
           <p>Autonomous talent NLP will parse technical skills, calculate JD match %, and generate interview loops</p>
           <div style="margin: 12px 0;">
             <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('resumeFileInput').click();">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Choose PDF Resume
+              Choose Resume / Dataset File
             </button>
           </div>
           <div class="upload-file-pills">
             <span class="upload-pill" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.35); font-weight: 700;">.PDF (Resume / CV)</span>
+            <span class="upload-pill" style="color: #10b981; border-color: rgba(16, 185, 129, 0.35); font-weight: 700;">.CSV / JSON (Candidates)</span>
             <span class="upload-pill">.DOCX</span>
             <span class="upload-pill">.TXT</span>
           </div>
@@ -450,14 +512,16 @@ const RecruitmentModule = {
     if (fileBox) {
       const sizeKb = (file.size / 1024).toFixed(1);
       const isPdf = file.name.toLowerCase().endsWith('.pdf');
+      const isCsv = file.name.toLowerCase().endsWith('.csv');
+      const isJson = file.name.toLowerCase().endsWith('.json');
       fileBox.style.display = 'block';
       fileBox.innerHTML = `
         <div class="selected-file-badge">
           <div class="selected-file-info">
-            <span style="font-size: 26px;">${isPdf ? '📕' : '📄'}</span>
+            <span style="font-size: 26px;">${isPdf ? '📕' : (isCsv || isJson) ? '📊' : '📄'}</span>
             <div>
               <strong>${file.name}</strong>
-              <div class="selected-file-size">${sizeKb} KB • ${file.type || 'Resume PDF'} • Ready for Match Evaluation</div>
+              <div class="selected-file-size">${sizeKb} KB • ${isCsv ? 'Candidate CSV' : isJson ? 'Candidate JSON' : isPdf ? 'Resume PDF' : (file.type || 'Resume')} • Ready for Match Evaluation</div>
             </div>
           </div>
           <button class="btn btn-sm btn-outline" onclick="RecruitmentModule.clearUploadedFile(event)">Remove</button>
@@ -491,6 +555,104 @@ const RecruitmentModule = {
     } else {
       this.processCustomResume();
     }
+  },
+
+  parseCSVRows(text) {
+    const lines = [];
+    let row = [];
+    let inQuotes = false;
+    let currentToken = '';
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const nextChar = text[i + 1];
+
+      if (char === '"') {
+        if (inQuotes && nextChar === '"') {
+          currentToken += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        row.push(currentToken.trim());
+        currentToken = '';
+      } else if ((char === '\r' || char === '\n') && !inQuotes) {
+        if (char === '\r' && nextChar === '\n') i++;
+        row.push(currentToken.trim());
+        if (row.some(c => c.length > 0)) {
+          lines.push(row);
+        }
+        row = [];
+        currentToken = '';
+      } else {
+        currentToken += char;
+      }
+    }
+    if (currentToken.length > 0 || row.length > 0) {
+      row.push(currentToken.trim());
+      if (row.some(c => c.length > 0)) lines.push(row);
+    }
+    return lines;
+  },
+
+  parseCSVCandidates(csvText, fileName = '') {
+    const rows = this.parseCSVRows(csvText);
+    if (rows.length < 2) return [];
+
+    const headers = rows[0].map(h => h.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'));
+    const findCol = (candidates) => headers.findIndex(h => candidates.some(c => h === c || (h.includes(c) && !h.includes('_id') && !h.endsWith('id'))));
+
+    const idCol = headers.findIndex(h => ['candidate_id', 'applicant_id', 'id'].some(c => h === c || h.includes(c)));
+    const nameCol = findCol(['candidate_name', 'applicant_name', 'full_name', 'name', 'applicant']);
+    const titleCol = findCol(['current_title', 'job_title', 'title', 'role', 'position']);
+    const yrsCol = findCol(['years_experience', 'experience', 'years', 'exp_years', 'yoe']);
+    const skillsCol = findCol(['skills', 'skill_set', 'technologies', 'stack']);
+    const scoreCol = findCol(['match_score', 'score', 'match', 'rating']);
+    const eduCol = findCol(['education', 'degree', 'university', 'college']);
+    const stageCol = findCol(['stage', 'status', 'interview_stage']);
+
+    const candidates = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || r.length === 0 || r.every(c => !c.trim())) continue;
+
+      const candId = (idCol !== -1 && r[idCol]) ? r[idCol].trim() : `CAN-${100 + i}`;
+      const name = (nameCol !== -1 && r[nameCol]) ? r[nameCol].trim() : `Candidate #${i}`;
+      const title = (titleCol !== -1 && r[titleCol]) ? r[titleCol].trim() : 'Software Engineer';
+      const yrs = (yrsCol !== -1 && r[yrsCol]) ? parseInt(r[yrsCol], 10) || 5 : 5;
+      const rawSkills = (skillsCol !== -1 && r[skillsCol]) ? r[skillsCol].split(/[;,|]/).map(s => s.trim()).filter(Boolean) : ["Python", "Cloud Architecture", "System Design"];
+      const score = (scoreCol !== -1 && r[scoreCol]) ? parseInt(r[scoreCol], 10) || 85 : 85;
+      const edu = (eduCol !== -1 && r[eduCol]) ? r[eduCol].trim() : 'B.S. in Computer Science';
+      const stage = (stageCol !== -1 && r[stageCol]) ? r[stageCol].trim() : (score >= 90 ? 'Offer Extended' : 'Technical Screen');
+
+      candidates.push({
+        id: candId,
+        name,
+        email: `${name.toLowerCase().replace(/\s+/g, '.')}@candidate-pool.org`,
+        currentTitle: title,
+        experienceYears: yrs,
+        matchScore: score,
+        matchRating: score >= 90 ? "Exceptional Match" : score >= 80 ? "Strong Match" : "Qualified",
+        education: edu,
+        skills: rawSkills.slice(0, 8),
+        matchedRequirements: [
+          `${yrs}+ years enterprise systems engineering experience`,
+          `Demonstrated competence with core stack: ${rawSkills.slice(0, 3).join(', ')}`,
+          `Production experience shipping customer-facing services`
+        ],
+        strengths: `Extracted from CSV dataset (${fileName}). Verified hands-on experience in ${rawSkills.slice(0, 3).join(', ')}.`,
+        gapFlags: score >= 90 ? "None. Ready for immediate technical or offer loop." : "Assess distributed latency trade-offs during technical round.",
+        recommendedInterviewQuestions: [
+          `How have you architected production systems using ${rawSkills[0] || 'Python'} to maintain low p99 latency?`,
+          `Walk us through a real incident where you diagnosed and fixed a production bottleneck.`
+        ],
+        stage,
+        rawText: r.join(' | ')
+      });
+    }
+
+    return candidates;
   },
 
   parseResumeFromText(rawText = '', fileName = '') {
@@ -599,7 +761,7 @@ const RecruitmentModule = {
 
   async processUploadedResume(file) {
     SoundFX.executeStep();
-    OmniApp.showToast(`Evaluating resume credentials in ${file.name}...`);
+    OmniApp.showToast(`Evaluating credentials in ${file.name}...`);
 
     let extractedText = '';
     try {
@@ -615,6 +777,66 @@ const RecruitmentModule = {
       console.error("Resume extraction error:", err);
     }
 
+    const data = OmniStorage.getData();
+    if (!data.recruitment) data.recruitment = { candidates: [], activeRoles: [], onboardingPipeline: [] };
+
+    // Support JSON candidate datasets (e.g. candidates_test_suite.json)
+    if (file.name.toLowerCase().endsWith('.json')) {
+      try {
+        const parsedJson = JSON.parse(extractedText);
+        const candidateList = Array.isArray(parsedJson) ? parsedJson : (parsedJson.candidates || [parsedJson]);
+        if (candidateList.length > 0) {
+          candidateList.forEach(c => {
+            if (!c.id) c.id = `CAN-${Math.floor(10 + Math.random() * 90)}`;
+            if (!c.skills) c.skills = ["Python", "System Design", "Cloud Architecture"];
+            if (!c.recommendedInterviewQuestions) c.recommendedInterviewQuestions = ["Can you walk us through your most complex systems architecture challenge?"];
+            data.recruitment.candidates.unshift(c);
+          });
+          this.currentCandidate = candidateList[0];
+          OmniStorage.saveData(data);
+          OmniApp.closeModal();
+          this.render();
+          SoundFX.success();
+          OmniApp.showToast(`Ingested ${candidateList.length} candidate(s) from JSON suite!`);
+          OmniApp.incrementAutomations();
+          return;
+        }
+      } catch (e) {
+        console.warn("JSON candidate parse fallback:", e);
+      }
+    }
+
+    // Support CSV candidate datasets
+    if (file.name.toLowerCase().endsWith('.csv')) {
+      const csvCandidates = this.parseCSVCandidates(extractedText, file.name);
+      if (csvCandidates.length > 0) {
+        csvCandidates.forEach(c => data.recruitment.candidates.unshift(c));
+        this.currentCandidate = csvCandidates[0];
+        if (!data.recruitment.onboardingPipeline || data.recruitment.onboardingPipeline.length === 0) {
+          data.recruitment.onboardingPipeline = [{
+            newHire: csvCandidates[0].name,
+            role: csvCandidates[0].currentTitle || "Senior AI Full-Stack Engineer",
+            startDate: "2026-11-15",
+            progressPercent: 75,
+            steps: [
+              { id: "ob-1", title: "Automated Background & Criminal Check", status: "Completed", timestamp: "Verified via Checkr", autoTrigger: "Checkr API" },
+              { id: "ob-2", title: "DocuSign Offer Letter & NDA Countersigned", status: "Completed", timestamp: "Countersigned Oct 26", autoTrigger: "DocuSign Webhook" },
+              { id: "ob-3", title: "IT Accounts Provisioned (Okta, Google Workspace, GitHub)", status: "Completed", timestamp: "12 developer licenses staged", autoTrigger: "OmniFlow IT Bot" },
+              { id: "ob-4", title: "Hardware Dispatch (MacBook Pro M3 Max + Monitor)", status: "In Progress", timestamp: "Tracking #UPS-8849", autoTrigger: "FedEx/UPS API" },
+              { id: "ob-5", title: "Day 1 Welcome Calendar & Buddy Sync", status: "Scheduled", timestamp: "Nov 15, 09:00 AM", autoTrigger: "Google Calendar API" }
+            ]
+          }];
+        }
+        OmniStorage.saveData(data);
+        OmniApp.closeModal();
+        this.render();
+        SoundFX.success();
+        OmniApp.showToast(`Ingested ${csvCandidates.length} candidate(s) from CSV dataset!`);
+        OmniApp.incrementAutomations();
+        return;
+      }
+    }
+
     const parsed = this.parseResumeFromText(extractedText, file.name);
     const randNum = Math.floor(10 + Math.random() * 90);
     const newCan = {
@@ -623,8 +845,22 @@ const RecruitmentModule = {
       rawText: extractedText
     };
 
-    const data = OmniStorage.getData();
     data.recruitment.candidates.unshift(newCan);
+    if (!data.recruitment.onboardingPipeline || data.recruitment.onboardingPipeline.length === 0) {
+      data.recruitment.onboardingPipeline = [{
+        newHire: newCan.name,
+        role: "Senior AI Full-Stack Engineer",
+        startDate: "2026-11-15",
+        progressPercent: 50,
+        steps: [
+          { id: "ob-1", title: "Automated Background & Criminal Check", status: "Completed", timestamp: "Verified via Checkr", autoTrigger: "Checkr API" },
+          { id: "ob-2", title: "DocuSign Offer Letter & NDA Countersigned", status: "Completed", timestamp: "Signed digitally", autoTrigger: "DocuSign Webhook" },
+          { id: "ob-3", title: "IT Accounts Provisioned (Okta, Google Workspace, GitHub)", status: "In Progress", timestamp: "12 developer licenses staged", autoTrigger: "OmniFlow IT Bot" },
+          { id: "ob-4", title: "Hardware Dispatch (MacBook Pro M3 Max + Monitor)", status: "Scheduled", timestamp: "Pending courier tracking", autoTrigger: "FedEx/UPS API" },
+          { id: "ob-5", title: "Day 1 Welcome Calendar & Buddy Sync", status: "Scheduled", timestamp: "Nov 15, 09:00 AM", autoTrigger: "Google Calendar API" }
+        ]
+      }];
+    }
     OmniStorage.saveData(data);
     this.currentCandidate = newCan;
     OmniApp.closeModal();
@@ -655,7 +891,23 @@ const RecruitmentModule = {
     };
 
     const data = OmniStorage.getData();
+    if (!data.recruitment) data.recruitment = { candidates: [], activeRoles: [], onboardingPipeline: [] };
     data.recruitment.candidates.unshift(newCan);
+    if (!data.recruitment.onboardingPipeline || data.recruitment.onboardingPipeline.length === 0) {
+      data.recruitment.onboardingPipeline = [{
+        newHire: newCan.name,
+        role: "Senior AI Full-Stack Engineer",
+        startDate: "2026-11-15",
+        progressPercent: 50,
+        steps: [
+          { id: "ob-1", title: "Automated Background & Criminal Check", status: "Completed", timestamp: "Verified via Checkr", autoTrigger: "Checkr API" },
+          { id: "ob-2", title: "DocuSign Offer Letter & NDA Countersigned", status: "Completed", timestamp: "Signed digitally", autoTrigger: "DocuSign Webhook" },
+          { id: "ob-3", title: "IT Accounts Provisioned (Okta, Google Workspace, GitHub)", status: "In Progress", timestamp: "12 developer licenses staged", autoTrigger: "OmniFlow IT Bot" },
+          { id: "ob-4", title: "Hardware Dispatch (MacBook Pro M3 Max + Monitor)", status: "Scheduled", timestamp: "Pending courier tracking", autoTrigger: "FedEx/UPS API" },
+          { id: "ob-5", title: "Day 1 Welcome Calendar & Buddy Sync", status: "Scheduled", timestamp: "Nov 15, 09:00 AM", autoTrigger: "Google Calendar API" }
+        ]
+      }];
+    }
     OmniStorage.saveData(data);
     this.currentCandidate = newCan;
     OmniApp.closeModal();

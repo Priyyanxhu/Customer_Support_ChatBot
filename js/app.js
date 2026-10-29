@@ -160,6 +160,18 @@ const OmniApp = {
 
     if (tabName === 'overview') {
       this.renderOverview();
+    } else if (tabName === 'invoices') {
+      if (window.InvoiceModule) window.InvoiceModule.render();
+    } else if (tabName === 'emails') {
+      if (window.EmailModule) window.EmailModule.render();
+    } else if (tabName === 'documents') {
+      if (window.DocumentModule) window.DocumentModule.render();
+    } else if (tabName === 'recruitment') {
+      if (window.RecruitmentModule) window.RecruitmentModule.render();
+    } else if (tabName === 'finance') {
+      if (window.FinanceModule) window.FinanceModule.render();
+    } else if (tabName === 'itops') {
+      if (window.ITOpsModule) window.ITOpsModule.render();
     }
   },
 
@@ -814,6 +826,7 @@ const OmniApp = {
       this.showToast("Loaded Dataset 3A: CloudScale MSA (High-Risk Liability Flag)");
     } else if (moduleName === 'recruitment') {
       const data = OmniStorage.getData();
+      if (!data.recruitment) data.recruitment = { candidates: [], activeRoles: [], onboardingPipeline: [] };
       const existing = data.recruitment.candidates.find(c => c.name === 'Elena Rostova');
       if (!existing) {
         data.recruitment.candidates.unshift({
@@ -839,12 +852,35 @@ const OmniApp = {
           ],
           stage: "Offer Extended"
         });
-        OmniStorage.saveData(data);
+      }
+      if (!data.recruitment.onboardingPipeline || data.recruitment.onboardingPipeline.length === 0) {
+        data.recruitment.onboardingPipeline = [{
+          newHire: "Elena Rostova",
+          role: "Senior AI Full-Stack Engineer",
+          startDate: "2026-11-15",
+          progressPercent: 75,
+          steps: [
+            { id: "ob-1", title: "Automated Background & Criminal Check", status: "Completed", timestamp: "Verified via Checkr", autoTrigger: "Checkr API" },
+            { id: "ob-2", title: "DocuSign Offer Letter & NDA Countersigned", status: "Completed", timestamp: "Countersigned Oct 26", autoTrigger: "DocuSign Webhook" },
+            { id: "ob-3", title: "IT Accounts Provisioned (Okta, Google Workspace, GitHub)", status: "Completed", timestamp: "12 developer licenses staged", autoTrigger: "OmniFlow IT Bot" },
+            { id: "ob-4", title: "Hardware Dispatch (MacBook Pro M3 Max + Monitor)", status: "In Progress", timestamp: "Tracking #UPS-8849", autoTrigger: "FedEx/UPS API" },
+            { id: "ob-5", title: "Day 1 Welcome Calendar & Buddy Sync", status: "Scheduled", timestamp: "Nov 15, 09:00 AM", autoTrigger: "Google Calendar API" }
+          ]
+        }];
+      }
+      OmniStorage.saveData(data);
+      if (window.RecruitmentModule) {
+        RecruitmentModule.currentCandidate = data.recruitment.candidates[0];
       }
       this.switchTab('recruitment');
-      RecruitmentModule.render();
       this.showToast("Loaded Dataset 4A: Elena Rostova (Staff AI Engineer, 94% Match)");
     } else if (moduleName === 'finance') {
+      const data = OmniStorage.getData();
+      if (!data.financeReporting || !data.financeReporting.departmentVariances || data.financeReporting.departmentVariances.length === 0) {
+        const benchmark = OmniStorage.getBenchmarkData();
+        data.financeReporting = benchmark.financeReporting;
+        OmniStorage.saveData(data);
+      }
       this.switchTab('finance');
       this.showToast("Loaded Finance Reporting & Corporate Anomalies Dataset");
     } else if (moduleName === 'itops') {
