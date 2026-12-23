@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OmniFlow AI • Autonomous Enterprise Operations Platform</title>
+  <title>OmniFlow • Autonomous Enterprise Operations Platform</title>
   <meta name="description" content="Unified AI automation platform for business operations: extracting invoice data, classifying customer emails, processing contracts, recruitment screening, financial reporting, and IT self-healing.">
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <!-- Google Fonts: Inter (system-first SF-alike) & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=dual_currency_v1">
+  <link rel="stylesheet" href="css/styles.css?v=hero_page_v1">
 </head>
 <body>
   <div class="bg-ambient-layer"></div>
@@ -19,7 +19,7 @@
   <!-- Global Application Header -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand-group" onclick="OmniApp.switchTab('overview')">
+      <div class="brand-group" onclick="OmniApp.switchTab('home')">
         <div class="brand-icon-wrapper">
           <div class="brand-icon-glow"></div>
           <div class="brand-icon">
@@ -31,40 +31,35 @@
         <div class="brand-text-block">
           <div class="brand-name-row">
             <span class="brand-text">OmniFlow</span>
-            <span class="brand-text-gradient">AI</span>
           </div>
-          <span class="brand-badge"><span class="badge-dot-live"></span>Enterprise Operations Mesh</span>
+          
         </div>
       </div>
 
       <!-- Department Navigation Switcher -->
       <nav class="nav-tabs-wrapper" aria-label="Department Workspaces">
-        <button class="nav-tab-btn active" data-tab="overview">
-          <span class="nav-tab-icon">📊</span>
+        <button class="nav-tab-btn active" data-tab="home">
+          <span class="nav-tab-label">Home</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="overview">
           <span class="nav-tab-label">Overview</span>
         </button>
         <button class="nav-tab-btn" data-tab="invoices">
-          <span class="nav-tab-icon">🧾</span>
           <span class="nav-tab-label">Invoices</span>
         </button>
         <button class="nav-tab-btn" data-tab="emails">
-          <span class="nav-tab-icon">✉️</span>
           <span class="nav-tab-label">Emails</span>
         </button>
         <button class="nav-tab-btn" data-tab="documents">
-          <span class="nav-tab-icon">📄</span>
           <span class="nav-tab-label">Documents</span>
         </button>
         <button class="nav-tab-btn" data-tab="recruitment">
-          <span class="nav-tab-icon">👥</span>
           <span class="nav-tab-label">Recruitment</span>
         </button>
         <button class="nav-tab-btn" data-tab="finance">
-          <span class="nav-tab-icon">📈</span>
           <span class="nav-tab-label">Finance</span>
         </button>
         <button class="nav-tab-btn" data-tab="itops">
-          <span class="nav-tab-icon">⚙️</span>
           <span class="nav-tab-label">IT Ops</span>
         </button>
       </nav>
@@ -91,8 +86,13 @@
 
   <!-- Main Workspaces Container -->
   <main class="main-content">
+    <!-- 0. Hero Landing Tab -->
+    <section id="tab-home" class="module-view active">
+      <div id="homeHeroContainer"></div>
+    </section>
+
     <!-- 1. Executive Overview Tab -->
-    <section id="tab-overview" class="module-view active">
+    <section id="tab-overview" class="module-view">
       <div id="overviewModuleContainer"></div>
     </section>
 
@@ -185,13 +185,13 @@
   <script src="js/file-extractor.js"></script>
   <script src="js/data.js?v=dual_currency_v1"></script>
   <script src="js/audio.js?v=dual_currency_v1"></script>
-  <script src="js/invoice-module.js?v=dual_currency_v1"></script>
-  <script src="js/email-module.js?v=dual_currency_v1"></script>
-  <script src="js/document-module.js?v=dual_currency_v1"></script>
+  <script src="js/invoice-module.js?v=invoice_fix_v1"></script>
+  <script src="js/email-module.js?v=backend_gmail_v1"></script>
+  <script src="js/document-module.js?v=docs_itops_fix_v1"></script>
   <script src="js/recruitment-module.js?v=dual_currency_v1"></script>
   <script src="js/finance-module.js?v=dual_currency_v1"></script>
-  <script src="js/itops-module.js?v=dual_currency_v1"></script>
+  <script src="js/itops-module.js?v=docs_itops_fix_v1"></script>
   <script src="js/copilot.js?v=dual_currency_v1"></script>
-  <script src="js/app.js?v=dual_currency_v1"></script>
+  <script src="js/app.js?v=backend_gmail_v1"></script>
 </body>
 </html>

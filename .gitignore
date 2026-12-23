@@ -2,9 +2,13 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.env
 *.env
 .venv/
 env/
+
+# Local runtime state & mail outbox
+data/runtime/
 
 # OS / Editor
 .DS_Store

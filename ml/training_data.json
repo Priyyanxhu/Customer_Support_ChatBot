@@ -1,0 +1,513 @@
+{
+  "version": "1.0",
+  "company": {
+    "name": "OmniFlow",
+    "legalName": "OmniFlow Enterprise Operations Inc.",
+    "supportEmail": "support@omniflow.ai",
+    "trustPortal": "https://trust.omniflow.io"
+  },
+  "intents": {
+    "billing_dispute": {
+      "label": "Billing Dispute / Duplicate Charge",
+      "department": "Finance & Billing",
+      "queue": "Tier-2 Billing Escalations",
+      "urgency": "Critical (SLA: 30m)",
+      "urgencyLevel": "critical",
+      "slaMinutes": 30,
+      "sentiment": "Frustrated",
+      "sentimentScore": -0.78,
+      "summary": "Customer reports a billing discrepancy and requires a finance review or refund.",
+      "tone": "empathic",
+      "templates": [
+        {
+          "when": ["duplicate", "twice", "double", "debited", "charged twice", "overcharged"],
+          "text": "Thank you for flagging this billing discrepancy on {{invoiceReference}}. I have escalated {{ticketReference}} to our Tier-2 Finance Operations team and opened a ledger audit to verify the duplicate debit{{amountReference}}. A correction or refund has been prioritized, and you will receive an official transaction confirmation and root-cause summary within {{slaShort}}."
+        },
+        {
+          "text": "Thank you for contacting us about {{subject}}. I have logged {{ticketReference}} with our Finance & Billing team and requested a full review of the charge{{amountReference}}. We will verify the invoice and account ledger, then confirm the outcome and any corrective action within {{slaShort}}."
+        }
+      ]
+    },
+    "technical_outage": {
+      "label": "Production Service Outage / Technical Incident",
+      "department": "IT & DevOps",
+      "queue": "Infrastructure On-Call",
+      "urgency": "Critical (SLA: 15m)",
+      "urgencyLevel": "critical",
+      "slaMinutes": 15,
+      "sentiment": "Urgent",
+      "sentimentScore": -0.65,
+      "summary": "Customer reports a service outage, latency spike, error, or infrastructure incident.",
+      "tone": "empathic",
+      "templates": [
+        {
+          "when": ["down", "outage", "500", "crash", "unavailable", "latency", "timeout", "error"],
+          "text": "Thank you for reporting the issue with {{subject}}. Our Site Reliability Engineering team has acknowledged {{ticketReference}} and is treating this as a production incident. On-call engineers are actively investigating and executing the remediation runbook now. We will share an incident status update and root-cause analysis within {{slaShort}}."
+        },
+        {
+          "text": "We have received your technical report regarding {{subject}}. {{ticketReference}} has been routed to our DevOps and Infrastructure team for immediate triage. An engineer will confirm findings and next steps within {{slaShort}}."
+        }
+      ]
+    },
+    "sales_demo": {
+      "label": "Sales Qualification / Inbound Demo Request",
+      "department": "Enterprise Sales",
+      "queue": "Strategic Accounts SDR",
+      "urgency": "High (SLA: 2h)",
+      "urgencyLevel": "high",
+      "slaMinutes": 120,
+      "sentiment": "Delighted",
+      "sentimentScore": 0.72,
+      "summary": "Prospective customer is requesting pricing, a demo, or an enterprise evaluation.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for your interest in {{company}}! I have assigned your inquiry about {{subject}} to our Enterprise Solutions team under {{ticketReference}}. We would be glad to arrange a tailored product walkthrough and answer your requirements around deployment, security, and rollout. Please share two preferred time windows, and our solutions architect will confirm the session within {{slaShort}}."
+        }
+      ]
+    },
+    "compliance_request": {
+      "label": "Regulatory, Security & Compliance Request",
+      "department": "Legal & Compliance",
+      "queue": "Data Privacy Officer",
+      "urgency": "Medium (SLA: 8h)",
+      "urgencyLevel": "medium",
+      "slaMinutes": 480,
+      "sentiment": "Neutral",
+      "sentimentScore": 0.1,
+      "summary": "Customer requests security certifications, audit reports, DPAs, or privacy documentation.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for your compliance inquiry regarding {{subject}}. {{ticketReference}} has been routed to our Legal, Privacy & Compliance office. {{company}} maintains SOC 2 Type II and ISO/IEC 27001 controls, and our team will prepare the requested documentation package for your review. Our goal is to respond with the available artifacts and any clarifications within {{slaShort}}."
+        }
+      ]
+    },
+    "account_escalation": {
+      "label": "Account Escalation / Churn Risk",
+      "department": "Executive Customer Success",
+      "queue": "Churn Risk Escalation",
+      "urgency": "Critical (SLA: 15m)",
+      "urgencyLevel": "critical",
+      "slaMinutes": 15,
+      "sentiment": "Hostile",
+      "sentimentScore": -0.92,
+      "summary": "Customer is escalating a serious complaint and may cancel or involve legal counsel.",
+      "tone": "empathic",
+      "templates": [
+        {
+          "text": "I am sorry for the experience that prompted your message about {{subject}}. {{ticketReference}} has been escalated to our Executive Customer Success team with the highest priority, and a senior account owner is reviewing the full history now. We will contact you directly within {{slaShort}} with a remediation plan and a single point of contact."
+        }
+      ]
+    },
+    "feedback_positive": {
+      "label": "Customer Feedback & Gratitude",
+      "department": "Customer Success",
+      "queue": "Loyalty & Advocacy",
+      "urgency": "Normal (SLA: 24h)",
+      "urgencyLevel": "normal",
+      "slaMinutes": 1440,
+      "sentiment": "Satisfied",
+      "sentimentScore": 0.88,
+      "summary": "Customer is sharing positive feedback, praise, or thanks.",
+      "tone": "warm",
+      "templates": [
+        {
+          "text": "Thank you so much for taking the time to share your feedback about {{subject}}. We are delighted to hear about your experience and have shared your kind words with the team. If there is anything else we can do to support you, please reply to this message."
+        }
+      ]
+    },
+    "order_tracking": {
+      "label": "Order Tracking & Delivery Status",
+      "department": "Customer Support",
+      "queue": "Tier-1 Order Support",
+      "urgency": "Medium (SLA: 4h)",
+      "urgencyLevel": "medium",
+      "slaMinutes": 240,
+      "sentiment": "Neutral",
+      "sentimentScore": 0.0,
+      "summary": "Customer asks where an order or shipment is or when it will arrive.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for reaching out about {{subject}}. I have logged {{ticketReference}} with our Order Support team. {{orderReference}} is being checked against the latest carrier and fulfillment status, and we will send you the current tracking details and expected delivery window within {{slaShort}}."
+        }
+      ]
+    },
+    "returns_refunds": {
+      "label": "Return, Exchange or Refund Request",
+      "department": "Customer Support",
+      "queue": "Returns & RMA Desk",
+      "urgency": "Medium (SLA: 4h)",
+      "urgencyLevel": "medium",
+      "slaMinutes": 240,
+      "sentiment": "Neutral",
+      "sentimentScore": -0.15,
+      "summary": "Customer wants to return, exchange, or receive a refund for a product or order.",
+      "tone": "empathic",
+      "templates": [
+        {
+          "text": "Thank you for contacting us about {{subject}}. {{ticketReference}} has been assigned to our Returns & RMA Desk. We will verify {{orderReference}} and confirm the return, replacement, or refund options available to you, including the next steps and any required label or authorization, within {{slaShort}}."
+        }
+      ]
+    },
+    "account_access": {
+      "label": "Account Access, Login & Password Support",
+      "department": "IT Service Desk",
+      "queue": "Identity & Access",
+      "urgency": "High (SLA: 2h)",
+      "urgencyLevel": "high",
+      "slaMinutes": 120,
+      "sentiment": "Neutral",
+      "sentimentScore": -0.1,
+      "summary": "Customer needs help signing in, resetting a password, unlocking an account, or managing access.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for reporting the access issue regarding {{subject}}. {{ticketReference}} has been routed to our IT Service Desk for identity and access support. Please avoid sharing any passwords or full recovery codes by email; our team will verify your account through the approved process and follow up within {{slaShort}}."
+        }
+      ]
+    },
+    "product_inquiry": {
+      "label": "Product Information & Recommendation Inquiry",
+      "department": "Sales & Product Support",
+      "queue": "Product Specialists",
+      "urgency": "Low (SLA: 8h)",
+      "urgencyLevel": "low",
+      "slaMinutes": 480,
+      "sentiment": "Inquisitive",
+      "sentimentScore": 0.3,
+      "summary": "Customer asks about product features, specifications, compatibility, availability, or recommendations.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for your question about {{subject}}. I have shared your inquiry with our Product Specialists under {{ticketReference}}. We will get back to you promptly with the relevant specifications, availability, and pricing options so you can evaluate the best fit for your needs."
+        }
+      ]
+    },
+    "invoice_payment": {
+      "label": "Invoice Submission & Accounts Payable Inquiry",
+      "department": "Finance & Accounts Payable",
+      "queue": "AP Invoice Intake",
+      "urgency": "Medium (SLA: 8h)",
+      "urgencyLevel": "medium",
+      "slaMinutes": 480,
+      "sentiment": "Professional",
+      "sentimentScore": 0.05,
+      "summary": "Vendor or customer submits an invoice or asks about payment status, remittance, or purchase orders.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for sending the invoice information related to {{subject}}. {{ticketReference}} has been logged in our Accounts Payable intake queue. Our finance team will validate the vendor details, purchase order reference, and payment terms, and will contact you if any additional documentation is required."
+        }
+      ]
+    },
+    "partnership": {
+      "label": "Partnership & Business Development Inquiry",
+      "department": "Business Development",
+      "queue": "Partnerships",
+      "urgency": "Low (SLA: 24h)",
+      "urgencyLevel": "low",
+      "slaMinutes": 1440,
+      "sentiment": "Professional",
+      "sentimentScore": 0.35,
+      "summary": "Company proposes a partnership, reseller agreement, integration, or joint venture.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for your interest in exploring a partnership with {{company}} regarding {{subject}}. {{ticketReference}} has been assigned to our Business Development team, who will review your proposal and follow up within {{slaShort}} to discuss potential fit and next steps."
+        }
+      ]
+    },
+    "general_support": {
+      "label": "General Support Request",
+      "department": "Customer Support",
+      "queue": "Tier-1 General Support",
+      "urgency": "Medium (SLA: 4h)",
+      "urgencyLevel": "medium",
+      "slaMinutes": 240,
+      "sentiment": "Neutral",
+      "sentimentScore": 0.0,
+      "summary": "Customer has a general question or request that does not match a specialised queue.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for contacting {{company}} about {{subject}}. We have logged your request as {{ticketReference}} and routed it to our Customer Support team. A specialist is reviewing your message and will respond with the next steps or requested information within {{slaShort}}."
+        }
+      ]
+    },
+    "unsubscribe": {
+      "label": "Marketing Unsubscribe / Communication Preferences",
+      "department": "Legal & Compliance",
+      "queue": "Privacy & Communications",
+      "urgency": "Low (SLA: 24h)",
+      "urgencyLevel": "low",
+      "slaMinutes": 1440,
+      "sentiment": "Neutral",
+      "sentimentScore": 0.0,
+      "summary": "Recipient asks to stop marketing emails or change communication preferences.",
+      "tone": "professional",
+      "templates": [
+        {
+          "text": "Thank you for your request regarding {{subject}}. {{ticketReference}} has been logged with our Privacy and Communications team to process your marketing preferences. Please allow up to {{slaShort}} for the change to take effect; you may still receive transactional messages related to active services."
+        }
+      ]
+    }
+  },
+  "examples": [
+    {"intent": "billing_dispute", "subject": "Billed twice for annual renewal invoice #INV-9921", "body": "Hello, our company was debited $24,000 twice on October 25th for invoice INV-9921. Please reverse the duplicate charge immediately and send confirmation. This has disrupted our reconciliation."},
+    {"intent": "billing_dispute", "subject": "Incorrect charge on my last statement", "body": "I noticed an unexpected charge of $1,240 on my card from your company. I only signed up for the basic monthly plan and never authorized this amount. Please review and refund the overcharge."},
+    {"intent": "billing_dispute", "subject": "Question about invoice INV-2026-1048", "body": "Our accounts payable team sees a total of $914.93 on invoice INV-2026-1048, but our purchase order was for $845.20. Could you explain the extra sales tax and issue a corrected invoice?"},
+    {"intent": "billing_dispute", "subject": "Charged after cancellation", "body": "I cancelled my subscription two months ago but my credit card was still billed $99.00. Please stop the recurring charge and refund the payment taken after cancellation."},
+    {"intent": "billing_dispute", "subject": "Duplicate debit needs urgent refund", "body": "We just reviewed our corporate banking records and saw two debits for $36,000 on the same day for one invoice. This is unacceptable. Return the extra payment today."},
+    {"intent": "billing_dispute", "subject": "Billing error on annual contract", "body": "Your finance team invoiced us for 500 seats, but our signed order form confirms 350 seats. The amount charged is too high. Please adjust the invoice and credit the difference."},
+    {"intent": "billing_dispute", "subject": "Payment failed but money left my account", "body": "Your portal showed a failed payment, yet my bank account was debited. Can you check the transaction and either activate the plan or refund the pending debit?"},
+    {"intent": "billing_dispute", "subject": "Refund request for overpayment", "body": "We accidentally paid invoice INV-8820 twice through bank transfer. Please arrange a refund of the second transfer and confirm when it will be processed."},
+    {"intent": "billing_dispute", "subject": "Unexpected auto-renewal charge", "body": "I did not receive a renewal reminder and was charged $2,400 for another year. I want to dispute this charge and request a full refund."},
+    {"intent": "billing_dispute", "subject": "Billing discrepancy on October statement", "body": "The usage charges on our October bill do not match the dashboard metrics. We were billed for 900 hours but consumed only 600. Please investigate this billing error."},
+    {"intent": "billing_dispute", "subject": "Request for billing credit", "body": "Our invoice was charged at the wrong rate. The contract says $14.50 per hour, but your bill used $19.00 per hour. Please correct the invoice."},
+    {"intent": "billing_dispute", "subject": "Double charged for add-on seats", "body": "We added ten users last week and were charged twice for the additional seats. Please reverse the duplicate transaction as soon as possible."},
+
+    {"intent": "technical_outage", "subject": "API returning 500 errors for all requests", "body": "Our production integration has been receiving HTTP 500 errors from your API gateway since 04:00 UTC. The service is effectively down for our customers. Please investigate urgently."},
+    {"intent": "technical_outage", "subject": "Dashboard is not loading - outage?", "body": "Nobody on our team can sign in to the dashboard. The page keeps timing out and shows error 500. Is there a platform outage right now?"},
+    {"intent": "technical_outage", "subject": "High latency in EU-Central region", "body": "p99 latency on api-gateway-frankfurt jumped above 1800ms this morning. Requests are timing out and Redis connections are exhausted. We need an incident update."},
+    {"intent": "technical_outage", "subject": "Critical: webhooks stopped delivering", "body": "Our webhook endpoint has not received events for the past three hours. The delivery logs show repeated connection failures from your platform. This is breaking our order sync."},
+    {"intent": "technical_outage", "subject": "Production service unavailable after deployment", "body": "Since your latest release, our workspace crashes on login and the application is completely broken. Please roll back or provide a fix immediately."},
+    {"intent": "technical_outage", "subject": "File uploads failing with 502 error", "body": "Every attempt to upload a PDF returns a 502 bad gateway error. This started around 09:15 and affects all users in our organisation."},
+    {"intent": "technical_outage", "subject": "Database connection timeout incident", "body": "We are seeing repeated database connection timeouts and queue backlogs. Jobs are stuck and the API is degraded. Please open a P1 incident."},
+    {"intent": "technical_outage", "subject": "Search indexing delayed", "body": "Newly uploaded documents are not appearing in search results for more than six hours. The indexing worker seems to be stuck or down."},
+    {"intent": "technical_outage", "subject": "SSO login failing with redirect loop", "body": "After the SAML configuration change, users are caught in a redirect loop and cannot access the application. Please help us restore access."},
+    {"intent": "technical_outage", "subject": "Email notifications not being delivered", "body": "Our customers are not receiving password reset or invoice emails. The notification service looks like it is down."},
+    {"intent": "technical_outage", "subject": "Mobile app crashes on launch", "body": "The iOS app closes immediately after the splash screen on every device. We cannot reproduce a workaround. Please investigate this crash urgently."},
+
+    {"intent": "sales_demo", "subject": "Request for enterprise demo for 450 users", "body": "I lead operations at Apex FinTech. We want to replace our manual document review process and schedule a 30-minute tailored architecture demo next Tuesday or Wednesday. Please share pricing for 450 users."},
+    {"intent": "sales_demo", "subject": "Inbound RFP: AI operations platform for 1200 staff", "body": "We are evaluating workflow automation platforms to replace our legacy tools across 1,200 employees. Could you arrange a technical demo with your solutions architect this week? Please also confirm enterprise pricing."},
+    {"intent": "sales_demo", "subject": "Pricing quote for annual enterprise plan", "body": "Our procurement team would like a formal quote for 200 seats with SSO and audit logs. Can we schedule a sales call to discuss volume discounts?"},
+    {"intent": "sales_demo", "subject": "Interested in a product walkthrough", "body": "Hello sales team, we are a mid-sized logistics company looking for an AI support platform. Could you show us a live demo and explain onboarding timelines?"},
+    {"intent": "sales_demo", "subject": "Enterprise evaluation and pilot proposal", "body": "We would like to run a 30-day pilot with 50 users. Please send pricing, a demo recording, and available dates for a solutions architecture session."},
+    {"intent": "sales_demo", "subject": "Need a quote for 1000 licenses", "body": "Hi, I am the CIO at a healthcare network. We need a proposal for 1,000 licenses including private deployment. When can your sales team present?"},
+    {"intent": "sales_demo", "subject": "Schedule a demo of your platform", "body": "We saw your product at a conference and would love a personalized demo for our finance and support departments. Please share a calendar link."},
+    {"intent": "sales_demo", "subject": "Looking for a vendor for automation software", "body": "Our company is shortlisting vendors for intelligent document processing. Please contact us to discuss pricing, implementation, and a proof of concept."},
+    {"intent": "sales_demo", "subject": "Bulk discount and enterprise onboarding", "body": "We are planning to roll out the platform to 300 employees next quarter. Can sales provide a quote and walk us through the onboarding process?"},
+    {"intent": "sales_demo", "subject": "Partnership demo request from consulting firm", "body": "We are a consulting firm interested in reselling your product to our clients. Could we book a demo and discuss partner pricing?"},
+    {"intent": "sales_demo", "subject": "Request for proposal and pricing sheet", "body": "Please send your enterprise pricing sheet and arrange a call with an account executive. We are comparing three vendors this month."},
+
+    {"intent": "compliance_request", "subject": "Request for SOC 2 Type II report and ISO certificate", "body": "Our information security office is conducting its annual vendor risk review. Please provide your most recent SOC 2 Type II audit report, ISO 27001 certificate, and sub-processor list."},
+    {"intent": "compliance_request", "subject": "Question about GDPR Data Processing Addendum", "body": "Could you please share your updated Standard Contractual Clauses and Data Processing Addendum for European customers ahead of our annual privacy audit?"},
+    {"intent": "compliance_request", "subject": "HIPAA BAA and security documentation", "body": "We are evaluating your platform for a healthcare use case. Do you sign HIPAA Business Associate Agreements, and can you share your security whitepaper and pen test summary?"},
+    {"intent": "compliance_request", "subject": "Vendor security questionnaire", "body": "Please complete our third-party security assessment and provide evidence of encryption at rest, access controls, and incident response procedures."},
+    {"intent": "compliance_request", "subject": "DPA signature required for EU data processing", "body": "Our legal team needs a countersigned data processing agreement and details of where EU customer data is stored and transferred."},
+    {"intent": "compliance_request", "subject": "Annual audit evidence request", "body": "In accordance with our vendor governance framework, please submit your SOC 2 report and ISO 27001 certificate to our vendor portal by November 15."},
+    {"intent": "compliance_request", "subject": "Data retention and deletion policy", "body": "Can you confirm your data retention schedule and explain how customers can request permanent deletion of personal data under GDPR?"},
+    {"intent": "compliance_request", "subject": "PCI DSS compliance confirmation", "body": "We need written confirmation that your payment integrations are PCI DSS compliant, along with your current attestation of compliance."},
+    {"intent": "compliance_request", "subject": "Accessibility and compliance documentation", "body": "Please share your VPAT accessibility report and any security certifications available for public sector procurement."},
+    {"intent": "compliance_request", "subject": "Sub-processor list update", "body": "As part of our privacy review, please send the current list of sub-processors and notify us of any changes to data hosting locations."},
+    {"intent": "compliance_request", "subject": "Insurance certificate and audit package", "body": "Our compliance team requires your certificates of insurance, SOC 2 report, and business continuity plan for vendor onboarding."},
+
+    {"intent": "account_escalation", "subject": "Unacceptable service - cancelling our contract", "body": "This is the third time our issue has been ignored. The service is terrible and we are fed up. Cancel our contract immediately or we will contact our lawyers and post publicly about this."},
+    {"intent": "account_escalation", "subject": "Escalating to executive leadership", "body": "Your support team has failed to resolve our billing and outage issues for two weeks. I want this escalated to your CEO or head of customer success today. We are considering terminating our agreement."},
+    {"intent": "account_escalation", "subject": "Furious about repeated failures - want to leave", "body": "We have experienced four outages this month and nobody responds to our tickets. This is completely unacceptable. We are cancelling and expect a full refund."},
+    {"intent": "account_escalation", "subject": "Churn risk: considering a competitor", "body": "We are extremely disappointed with the lack of progress. Unless a senior manager contacts us today with a resolution, we will switch to another vendor."},
+    {"intent": "account_escalation", "subject": "Formal complaint and legal escalation", "body": "Our legal counsel is reviewing this matter. You have breached the SLA repeatedly and ignored our complaints. We demand immediate escalation to an executive."},
+    {"intent": "account_escalation", "subject": "Need to speak to a manager now", "body": "I am furious. Nobody has called me back and our account is still broken. Get a manager on the phone immediately or we terminate the relationship."},
+    {"intent": "account_escalation", "subject": "Extremely unhappy with account handling", "body": "We feel ignored and lied to. This is the worst support experience we have ever had. I want to cancel our subscription and speak with leadership."},
+    {"intent": "account_escalation", "subject": "SLA breach - considering non-renewal", "body": "You have missed the agreed response times three times in a row. Our executive team is questioning whether to renew. Please escalate this to your account director."},
+    {"intent": "account_escalation", "subject": "Threatening to cancel after billing failure", "body": "We were charged incorrectly and support keeps closing our tickets. Fix this today or we will dispute the charge with our bank and cancel all services."},
+    {"intent": "account_escalation", "subject": "Unhappy enterprise customer needs urgent resolution", "body": "I want to speak with someone senior. This issue has dragged on for weeks and it is damaging our business. We expect a formal remediation plan today."},
+
+    {"intent": "feedback_positive", "subject": "Thank you - the platform has been excellent", "body": "I just wanted to say how happy our team is with the platform. It is fast, reliable, and has saved us a huge amount of time. Thanks for the great support."},
+    {"intent": "feedback_positive", "subject": "Great support experience with your team", "body": "Your support engineer went above and beyond to help us resolve a migration issue. We really appreciate the quick and helpful service."},
+    {"intent": "feedback_positive", "subject": "Love the new dashboard features", "body": "The new reporting dashboard is fantastic and very easy to use. Congratulations to the product team on an awesome release."},
+    {"intent": "feedback_positive", "subject": "Compliment for our account manager", "body": "Just wanted to share positive feedback about our account manager. She is always responsive, professional, and a pleasure to work with."},
+    {"intent": "feedback_positive", "subject": "Thanks for the quick onboarding", "body": "Our team was up and running in two days. Thank you for making the onboarding smooth and for answering all of our questions."},
+    {"intent": "feedback_positive", "subject": "Really impressed with your service", "body": "We are very pleased with the product and the customer success team. Everything works as promised and support is consistently excellent."},
+    {"intent": "feedback_positive", "subject": "Excellent experience - would recommend", "body": "I have already recommended your platform to two other companies. It is a wonderful tool and the service has been outstanding."},
+    {"intent": "feedback_positive", "subject": "Appreciation for support during migration", "body": "Thank you to everyone who helped with our migration. The team was knowledgeable, patient, and helpful throughout the process."},
+    {"intent": "feedback_positive", "subject": "Five star review from our operations team", "body": "Our operations staff love the new workflow. It is a major improvement and has made their daily work much easier. Great job to all involved."},
+    {"intent": "feedback_positive", "subject": "Thanks for resolving the issue quickly", "body": "I am very happy with how quickly you fixed the problem. The communication was clear and the team was fantastic. Thank you again."},
+
+    {"intent": "order_tracking", "subject": "Where is my order ORD-9824?", "body": "Hi, my order ORD-9824 was supposed to arrive yesterday, but I have not received it. Can you check the delivery status and provide the tracking link?"},
+    {"intent": "order_tracking", "subject": "Track shipment for recent purchase", "body": "I placed an order three days ago and have not received a shipping confirmation. Please tell me when my package will arrive."},
+    {"intent": "order_tracking", "subject": "Has my order shipped yet?", "body": "Could you check whether order ORD-7319 has been dispatched? I need to know the expected delivery date."},
+    {"intent": "order_tracking", "subject": "Delivery status request", "body": "Please send me the tracking number and current location of my shipment. The carrier page has not updated since Monday."},
+    {"intent": "order_tracking", "subject": "Package marked delivered but not received", "body": "Tracking says my package was delivered today, but nothing arrived at my address. Can you investigate with the courier?"},
+    {"intent": "order_tracking", "subject": "When will my order arrive?", "body": "I ordered a desk lamp last week. Could you confirm the estimated arrival date and share the tracking information?"},
+    {"intent": "order_tracking", "subject": "Order status for ORD-6120", "body": "Hello, what is the latest status of order ORD-6120? Please let me know if there is any delay."},
+    {"intent": "order_tracking", "subject": "Need tracking details for purchase", "body": "Can you look up my recent order and tell me which carrier is delivering it and when it should reach me?"},
+    {"intent": "order_tracking", "subject": "Shipment stuck in transit", "body": "The tracking page has shown in transit for five days with no updates. Please check the shipment and tell me if it is delayed."},
+    {"intent": "order_tracking", "subject": "Change delivery address for order", "body": "I just ordered ORD-9824 and realised my address is wrong. Can you update the delivery address and confirm the new tracking details?"},
+
+    {"intent": "returns_refunds", "subject": "Want to return defective keyboard", "body": "I opened the box and the mechanical keyboard has a broken spacebar. I want to exchange it for a replacement or receive a refund."},
+    {"intent": "returns_refunds", "subject": "Start a return for order ORD-7319", "body": "The headphones I received do not fit properly. Please start a return and send me a prepaid return label."},
+    {"intent": "returns_refunds", "subject": "Refund request for damaged item", "body": "My order arrived damaged and I would like a full refund. Please tell me how to send the item back."},
+    {"intent": "returns_refunds", "subject": "Exchange request - wrong colour shipped", "body": "I ordered the black keyboard but received the white model. Please arrange an exchange or refund."},
+    {"intent": "returns_refunds", "subject": "How do I return an item?", "body": "I would like to return an unused product I purchased last week. What is your return policy and how do I get a label?"},
+    {"intent": "returns_refunds", "subject": "Return window and refund timeline", "body": "Can you confirm whether I can still return an item after 20 days, and how long a refund takes after you receive it?"},
+    {"intent": "returns_refunds", "subject": "Cancelled order but no refund yet", "body": "I cancelled my order two weeks ago and have not received my money back. Please provide a refund status update."},
+    {"intent": "returns_refunds", "subject": "Defective earbuds - replacement needed", "body": "The earbuds stopped charging after three days. I want a replacement under warranty or a refund."},
+    {"intent": "returns_refunds", "subject": "Return authorization number request", "body": "Please issue an RMA number so I can return the smartwatch. I no longer need it and it is still in the original packaging."},
+    {"intent": "returns_refunds", "subject": "Request money back for wrong item", "body": "The package contained the wrong product. I would like my money back or the correct item shipped today."},
+
+    {"intent": "account_access", "subject": "Locked out of my account", "body": "I entered my password incorrectly several times and now my account is locked. Please help me regain access."},
+    {"intent": "account_access", "subject": "Password reset link not working", "body": "I requested a password reset twice, but the link in the email expires or shows an error. Please help me reset my password."},
+    {"intent": "account_access", "subject": "Cannot sign in after enabling SSO", "body": "Since our admin enabled single sign-on, I am unable to log in to my workspace. Please help troubleshoot the login."},
+    {"intent": "account_access", "subject": "Need to add a new admin user", "body": "Please help us grant administrator access to a new team member. Our current admin cannot find the user management setting."},
+    {"intent": "account_access", "subject": "Two-factor authentication phone lost", "body": "I lost my phone and cannot complete two-factor authentication. How can I verify my identity and regain account access?"},
+    {"intent": "account_access", "subject": "New employee cannot access account", "body": "We invited a new employee but the activation email never arrived. Please resend the invitation and check our login configuration."},
+    {"intent": "account_access", "subject": "User permissions not updating", "body": "I changed a user's role from viewer to editor, but they still cannot edit documents. Please check the account permissions."},
+    {"intent": "account_access", "subject": "Forgotten username and login issue", "body": "I cannot remember which email is linked to my account and the login page will not accept my usual credentials."},
+    {"intent": "account_access", "subject": "Account disabled unexpectedly", "body": "My account was disabled this morning without any explanation. Please tell me why and help me unlock it."},
+    {"intent": "account_access", "subject": "Remove former employee access", "body": "An employee left our company today. Please help us deactivate their user account and revoke active sessions."},
+
+    {"intent": "product_inquiry", "subject": "Do you have noise cancelling headphones?", "body": "I am looking for over-ear wireless headphones with active noise cancellation. Can you share the specifications, price, and battery life?"},
+    {"intent": "product_inquiry", "subject": "Question about smartwatch water resistance", "body": "Is the Aura smartwatch suitable for swimming? Please confirm its water resistance rating and ECG features."},
+    {"intent": "product_inquiry", "subject": "Mechanical keyboard switch options", "body": "What switches are available in the Lumina keyboard, and is it compatible with both Mac and Windows?"},
+    {"intent": "product_inquiry", "subject": "Recommend a desk lamp for studying", "body": "Could you recommend a desk lamp with good colour accuracy and adjustable brightness for a design studio?"},
+    {"intent": "product_inquiry", "subject": "Product compatibility question", "body": "Does your platform integrate with Salesforce and QuickBooks? I need to know whether these connectors are included."},
+    {"intent": "product_inquiry", "subject": "Check stock availability", "body": "Are the wireless earbuds currently in stock? What is the shipping time if I order today?"},
+    {"intent": "product_inquiry", "subject": "Compare your two enterprise products", "body": "Could you explain the difference between your standard and enterprise plans, including features and limits?"},
+    {"intent": "product_inquiry", "subject": "Need product specification sheet", "body": "Please send the technical specifications and warranty details for the smartwatch and headphones."},
+    {"intent": "product_inquiry", "subject": "Question about integration options", "body": "We use Microsoft 365 and Slack. Can your product connect to those tools, and how does the setup work?"},
+    {"intent": "product_inquiry", "subject": "Looking for a gift recommendation", "body": "Can you suggest a good productivity gift under $150 for someone who works from home?"},
+
+    {"intent": "invoice_payment", "subject": "Invoice INV-2026-8491 for October services", "body": "Please find attached invoice INV-2026-8491 for cloud hosting services in October, PO-8849-APEX. Payment terms are Net 30. Kindly confirm receipt."},
+    {"intent": "invoice_payment", "subject": "Payment status for invoice INV-2026-3190", "body": "Our records show invoice INV-2026-3190 is now past due. Could you confirm the payment date or let us know if anything is outstanding?"},
+    {"intent": "invoice_payment", "subject": "Submitting vendor invoice for payment", "body": "Attached is our invoice for consulting services delivered in October, reference PO-7192. Please process payment to the bank details on the invoice."},
+    {"intent": "invoice_payment", "subject": "Remittance advice and invoice copy", "body": "Could you send a copy of invoice INV-2026-IN49 and confirm the remittance details for our finance team?"},
+    {"intent": "invoice_payment", "subject": "Update bank details for vendor payments", "body": "Please update our remittance information for future invoices. The new bank details are included in the attached document."},
+    {"intent": "invoice_payment", "subject": "Purchase order reference missing on invoice", "body": "Our accounts payable team cannot process the attached invoice because the purchase order number is missing. Please reissue it with PO-5510."},
+    {"intent": "invoice_payment", "subject": "Question about invoice due date", "body": "Invoice INV-2026-1048 states Net 30, but our system shows a due date of November 4. Please clarify the correct payment terms."},
+    {"intent": "invoice_payment", "subject": "Confirm receipt of monthly invoice", "body": "We have submitted our monthly invoice through the vendor portal. Please confirm that it has reached your accounts payable department."},
+    {"intent": "invoice_payment", "subject": "Wire payment confirmation", "body": "We have sent payment for invoice INV-2026-IN49 today. Please confirm once the funds are received and mark the invoice as paid."},
+
+    {"intent": "partnership", "subject": "Partnership proposal from consulting firm", "body": "We are a management consulting firm interested in becoming an implementation partner for your platform. Could we schedule a call to discuss a reseller agreement?"},
+    {"intent": "partnership", "subject": "Integration partnership opportunity", "body": "Our CRM company would like to explore a technology integration partnership with your team. Who is the right person to discuss this?"},
+    {"intent": "partnership", "subject": "Joint venture proposal for enterprise market", "body": "We are proposing a strategic partnership to bring your AI platform to our enterprise clients. Please connect us with your business development team."},
+    {"intent": "partnership", "subject": "Reseller program inquiry", "body": "We would like to become an authorised reseller in the UK and Ireland. Please share details of your partner program and commercial terms."},
+    {"intent": "partnership", "subject": "Agency collaboration proposal", "body": "Our digital agency assists clients with finance transformation. We would love to partner with you and co-sell your solutions."},
+    {"intent": "partnership", "subject": "Strategic alliance discussion", "body": "I lead partnerships at a cloud provider and would like to explore a joint go-to-market alliance with OmniFlow."},
+    {"intent": "partnership", "subject": "Looking for implementation partners", "body": "We are launching a channel partner network and would like to discuss commercial terms and enablement support."},
+    {"intent": "partnership", "subject": "Co-marketing and integration proposal", "body": "Our product complements yours and we have many shared customers. Can we discuss a partnership and co-marketing plan?"},
+
+    {"intent": "general_support", "subject": "Question about my account", "body": "Hi, I have a general question about my account and how to use one of the features. Could someone point me in the right direction?"},
+    {"intent": "general_support", "subject": "Need help with the platform", "body": "I am trying to set up a new workspace and I am not sure where to start. Can you send me a quick guide or have someone call me?"},
+    {"intent": "general_support", "subject": "How do I update my company details?", "body": "Our company address and phone number have changed. Please help me update the details on our account."},
+    {"intent": "general_support", "subject": "General inquiry about your services", "body": "I would like to understand more about what your company offers and how to get started. Please send some information."},
+    {"intent": "general_support", "subject": "Help with workspace settings", "body": "Can you explain how to change the timezone and notification settings for our workspace?"},
+    {"intent": "general_support", "subject": "Question about data export", "body": "How can I export my account data to a spreadsheet? I could not find the option in the settings menu."},
+    {"intent": "general_support", "subject": "Need assistance with a feature", "body": "I am not sure whether your product supports custom fields on invoices. Could someone help me understand the options?"},
+    {"intent": "general_support", "subject": "Opening hours and contact details", "body": "What are your support hours and the best phone number to reach the customer service team?"},
+    {"intent": "general_support", "subject": "Training session for our team", "body": "Could you provide a short training session for our new hires on how to use the platform?"},
+    {"intent": "general_support", "subject": "Question about your privacy policy", "body": "Can you send me a link to your current privacy policy and terms of service?"},
+
+    {"intent": "unsubscribe", "subject": "Unsubscribe from marketing emails", "body": "Please remove my email address from your marketing list and stop sending me product updates and newsletters."},
+    {"intent": "unsubscribe", "subject": "Opt out of all promotional messages", "body": "I no longer wish to receive promotional emails from your company. Please update my communication preferences."},
+    {"intent": "unsubscribe", "subject": "Stop sending newsletters", "body": "Please unsubscribe me from your weekly newsletter. I will keep my account but do not want marketing communications."},
+    {"intent": "unsubscribe", "subject": "Remove me from your mailing list", "body": "I keep receiving offers and event invitations. Please take my email off your mailing list immediately."},
+    {"intent": "unsubscribe", "subject": "Communication preferences update", "body": "Please turn off all marketing and product update notifications for my account. Only transactional emails should be sent."},
+    {"intent": "unsubscribe", "subject": "Request to delete marketing data", "body": "Please stop processing my personal data for marketing purposes and confirm when my details have been removed."},
+    {"intent": "unsubscribe", "subject": "Too many emails - please unsubscribe", "body": "I am receiving several emails a week and would like to opt out of all promotional communications."},
+    {"intent": "unsubscribe", "subject": "Unsubscribe this address", "body": "This email address was added to your list by mistake. Please unsubscribe it from all campaigns."},
+
+    {"intent": "billing_dispute", "subject": "Why was my card charged $499?", "body": "I signed up for the free trial and cancelled before it ended, but my card was still charged $499 for an annual plan. Please refund this unauthorized charge."},
+    {"intent": "billing_dispute", "subject": "Invoice total does not match our contract", "body": "The invoice total is higher than the agreed rate in our contract. We were overcharged by $1,200. Please correct the bill and issue a credit note."},
+    {"intent": "billing_dispute", "subject": "Request credit note for duplicate payment", "body": "Our bank shows two identical payments for the same invoice. Please confirm the duplicate payment and arrange a refund or account credit."},
+    {"intent": "billing_dispute", "subject": "We were billed for cancelled users", "body": "We removed 40 users last month but the latest invoice still charges for all 200 seats. Please reverse the incorrect charge for the cancelled seats."},
+    {"intent": "billing_dispute", "subject": "Incorrect tax applied to invoice", "body": "Sales tax was charged even though we provided a valid exemption certificate. Please remove the tax and reissue the invoice."},
+    {"intent": "billing_dispute", "subject": "Refund not received after 10 days", "body": "You promised a refund for the double charge ten days ago, but the money has not appeared in our account. Please trace the refund immediately."},
+    {"intent": "billing_dispute", "subject": "Annual plan auto-renewed without notice", "body": "Our subscription renewed automatically and we were charged $3,600 without any renewal reminder. We want to dispute the charge and request a refund."},
+
+    {"intent": "technical_outage", "subject": "Webhooks failing with 504 timeouts", "body": "All webhook deliveries to our endpoint are failing with gateway timeout errors since this morning. Events are not reaching our system and orders are stuck."},
+    {"intent": "technical_outage", "subject": "All API requests return 503 Service Unavailable", "body": "Every API call is returning HTTP 503. Our integration is completely down and customers cannot place orders."},
+    {"intent": "technical_outage", "subject": "Live chat widget down on our website", "body": "The chat widget is not loading on our site and shows a network error. Support conversations are not being created."},
+    {"intent": "technical_outage", "subject": "Background jobs stuck in queue", "body": "After the database failover, background jobs are stuck and not processing. The worker service appears to be down."},
+    {"intent": "technical_outage", "subject": "CDN serving stale content", "body": "Our latest deployment is not visible because the CDN keeps serving old cached pages. Asset uploads are also timing out."},
+    {"intent": "technical_outage", "subject": "Search returning empty results", "body": "Search results are empty for every query since the indexing service crashed. This is affecting all users in production."},
+    {"intent": "technical_outage", "subject": "Login page displays server error", "body": "The login page shows a 500 internal server error for everyone. No one can access the platform right now."},
+
+    {"intent": "sales_demo", "subject": "Can we get a demo and pricing for 50 seats?", "body": "Our marketing team is interested in your platform. Please arrange a demo and send a pricing quote for 50 users."},
+    {"intent": "sales_demo", "subject": "RFP for customer support automation, 300 agents", "body": "We are issuing an RFP for an AI support platform for 300 agents. Please provide your enterprise proposal, pricing, and availability for a demo."},
+    {"intent": "sales_demo", "subject": "We want to buy 100 licenses - contact sales", "body": "We have budget approval for 100 licenses. Please connect us with an account executive to discuss a contract and onboarding."},
+    {"intent": "sales_demo", "subject": "Request a proposal and quote", "body": "Please send a formal proposal and quote for a 12-month enterprise plan with 250 seats. We would also like a product demo next week."},
+    {"intent": "sales_demo", "subject": "Interested in the enterprise plan", "body": "We are comparing vendors and would like to see an enterprise plan demo and volume pricing. Who can we schedule a call with?"},
+    {"intent": "sales_demo", "subject": "Can you send pricing for 20 additional seats?", "body": "We currently use your product and want to expand. Please send a quote for 20 more seats and tell us about enterprise onboarding."},
+
+    {"intent": "compliance_request", "subject": "Need your SOC2 report for vendor review", "body": "Please send your latest SOC2 Type II report and ISO 27001 certificate for our annual vendor security review."},
+    {"intent": "compliance_request", "subject": "Vendor risk assessment questionnaire", "body": "Our risk team needs your completed security questionnaire, evidence of encryption, and a copy of your business continuity plan."},
+    {"intent": "compliance_request", "subject": "GDPR DPA request", "body": "Could you provide a signed Data Processing Agreement and details about international data transfers for our EU entities?"},
+    {"intent": "compliance_request", "subject": "ISO certificate and penetration test results", "body": "For procurement approval, please share your ISO 27001 certificate, latest penetration test summary, and security whitepaper."},
+    {"intent": "compliance_request", "subject": "Audit report request for procurement", "body": "Our compliance office requires your SOC 2 audit report and sub-processor list before we can approve the vendor."},
+    {"intent": "compliance_request", "subject": "Security review: encryption and access controls", "body": "Please answer our security review questions about data encryption at rest, role-based access controls, and incident response."},
+
+    {"intent": "account_escalation", "subject": "This is unacceptable, I want to cancel", "body": "I am furious about how our account has been handled. This is completely unacceptable. Cancel our subscription immediately."},
+    {"intent": "account_escalation", "subject": "Escalate to your VP - we are furious", "body": "Nobody has responded to our last three tickets. I want this escalated to your VP today or we will terminate the contract."},
+    {"intent": "account_escalation", "subject": "Worst service ever, considering legal action", "body": "This is the worst service we have ever experienced. Our legal team is reviewing the repeated SLA failures and we demand to speak with an executive."},
+    {"intent": "account_escalation", "subject": "We are leaving unless someone calls today", "body": "We feel completely ignored and are ready to switch to a competitor. Have a senior manager call me today or we cancel."},
+    {"intent": "account_escalation", "subject": "Formal complaint about repeated failures", "body": "I am submitting a formal complaint about your service. We have been let down repeatedly and expect executive leadership to contact us immediately."},
+    {"intent": "account_escalation", "subject": "Our CEO wants to terminate the contract", "body": "Our CEO is extremely disappointed and wants to terminate our agreement. Please escalate this to your account director right away."},
+
+    {"intent": "feedback_positive", "subject": "Amazing support, thank you!", "body": "I want to thank the support team for the amazing help today. You were patient, fast, and very helpful. Great job!"},
+    {"intent": "feedback_positive", "subject": "We love the product - great work", "body": "Our whole team loves the new platform. It is fantastic and has made our work much easier. Thank you to everyone involved."},
+    {"intent": "feedback_positive", "subject": "Kudos to your team", "body": "Please pass on our appreciation to the onboarding team. They were excellent and we are very happy with the experience."},
+    {"intent": "feedback_positive", "subject": "Very happy with the platform", "body": "We are very pleased with the product and the support we receive. Everything is working perfectly. Thank you!"},
+    {"intent": "feedback_positive", "subject": "Excellent customer service", "body": "Your support representative was outstanding and resolved my question in minutes. I really appreciate the excellent service."},
+    {"intent": "feedback_positive", "subject": "Fantastic experience, highly recommend", "body": "We had a fantastic experience with your team and would happily recommend the platform to others. Great work!"},
+    {"intent": "feedback_positive", "subject": "Thanks for the quick help, really appreciate it", "body": "Thank you for fixing our issue so quickly. I really appreciate your help and the clear communication."},
+
+    {"intent": "order_tracking", "subject": "Tracking number for my package?", "body": "Please send me the tracking number for my recent order. I want to check where the package is."},
+    {"intent": "order_tracking", "subject": "Where is my delivery?", "body": "My delivery was expected two days ago but it has not arrived. Can you check the shipment status for me?"},
+    {"intent": "order_tracking", "subject": "Order status", "body": "Can you tell me the status of my order and the estimated delivery date?"},
+    {"intent": "order_tracking", "subject": "My parcel has not arrived", "body": "My parcel has not arrived and the tracking page has not updated in four days. Please check with the carrier."},
+    {"intent": "order_tracking", "subject": "When will my shipment be delivered?", "body": "Please confirm when my shipment will be delivered and share the tracking details."},
+    {"intent": "order_tracking", "subject": "Can I get tracking info for order ORD-7319?", "body": "I need the tracking info for order ORD-7319 and the expected arrival date."},
+
+    {"intent": "returns_refunds", "subject": "I need to return this item", "body": "The item I received is not what I expected. Please tell me how to return it and get a refund."},
+    {"intent": "returns_refunds", "subject": "How do I get a refund?", "body": "I am not satisfied with my purchase and would like a refund. Please explain the return process."},
+    {"intent": "returns_refunds", "subject": "Requesting exchange for defective unit", "body": "The unit arrived defective and I want to exchange it for a working replacement or receive my money back."},
+    {"intent": "returns_refunds", "subject": "Return label for order ORD-9824", "body": "Please send a prepaid return label for order ORD-9824. I decided to return the order within the return window."},
+    {"intent": "returns_refunds", "subject": "Money back guarantee claim", "body": "I would like to make a claim under your money back guarantee and return the product for a full refund."},
+    {"intent": "returns_refunds", "subject": "Item arrived damaged, want replacement", "body": "My item arrived damaged. I want a replacement or a refund and need instructions for returning it."},
+
+    {"intent": "account_access", "subject": "Reset my password", "body": "I forgot my password and cannot log in. Please help me reset it or send a new reset link."},
+    {"intent": "account_access", "subject": "Can't log in", "body": "The login page rejects my credentials even though I am entering the correct password. Please unlock my account."},
+    {"intent": "account_access", "subject": "Account locked out", "body": "My account is locked after too many failed login attempts. Please help me regain access."},
+    {"intent": "account_access", "subject": "Need SSO login help", "body": "Single sign-on is not working for our team. Users get an authentication error when trying to sign in."},
+    {"intent": "account_access", "subject": "Add user permissions", "body": "Please help me add a new user and grant them administrator permissions in our account."},
+    {"intent": "account_access", "subject": "MFA not working", "body": "Two-factor authentication codes are not being accepted, so I cannot sign in to my account. Please help."},
+
+    {"intent": "product_inquiry", "subject": "What are the specs?", "body": "Could you send me the full specifications, dimensions, and warranty details for the smartwatch?"},
+    {"intent": "product_inquiry", "subject": "Do you have this in stock?", "body": "Is the wireless headphone currently in stock? How long will delivery take if I order today?"},
+    {"intent": "product_inquiry", "subject": "Comparing plans", "body": "What is the difference between the standard and enterprise plans? Which features and limits are included in each?"},
+    {"intent": "product_inquiry", "subject": "Product features question", "body": "Does the keyboard support Bluetooth and USB-C, and which switches are available?"},
+    {"intent": "product_inquiry", "subject": "Is it compatible with Mac?", "body": "Can I use your desktop app on macOS and iOS? Please confirm compatibility and system requirements."},
+    {"intent": "product_inquiry", "subject": "Looking for a product recommendation", "body": "Can you recommend a suitable product for a small design team with a budget of $1,000?"},
+
+    {"intent": "invoice_payment", "subject": "Attached invoice for payment", "body": "Please find attached our invoice for services rendered in October. Kindly process the payment according to the agreed terms."},
+    {"intent": "invoice_payment", "subject": "Please pay invoice INV-2026-8491", "body": "Attached is invoice INV-2026-8491 referencing purchase order PO-8849-APEX. Please confirm receipt and expected payment date."},
+    {"intent": "invoice_payment", "subject": "Invoice submission for October", "body": "We are submitting our October invoice through email. Please acknowledge receipt and add it to your accounts payable queue."},
+    {"intent": "invoice_payment", "subject": "PO number on invoice", "body": "Our accounts payable team needs the purchase order number on the invoice. Please reissue it with PO-5510-VERT."},
+    {"intent": "invoice_payment", "subject": "Remittance for invoice", "body": "Please find the remittance advice for the invoice paid by wire transfer today. Kindly mark the invoice as settled."},
+    {"intent": "invoice_payment", "subject": "Vendor invoice payment status", "body": "Can you confirm the payment status of our invoice INV-2026-3190? Our finance team has not received the payment yet."},
+    {"intent": "invoice_payment", "subject": "Please confirm invoice received", "body": "We sent invoice INV-2026-1048 yesterday. Please confirm that your accounts payable department received it."},
+
+    {"intent": "partnership", "subject": "Partner program inquiry", "body": "We would like to become a channel partner and resell your product. Please send details of your partner program and commercial terms."},
+    {"intent": "partnership", "subject": "Reseller partnership", "body": "Our IT consultancy is interested in a reseller agreement to offer your platform to our clients. Who should we speak with?"},
+    {"intent": "partnership", "subject": "Integration partnership", "body": "We would like to build a technology integration with your platform and explore a joint go-to-market partnership."},
+    {"intent": "partnership", "subject": "Co-selling opportunity", "body": "We have many shared enterprise customers and propose a co-selling partnership. Please connect us with business development."},
+    {"intent": "partnership", "subject": "Strategic alliance", "body": "Our cloud company is exploring a strategic alliance with OmniFlow. Can we schedule a partnership discussion?"},
+    {"intent": "partnership", "subject": "Referral partnership proposal", "body": "We would like to refer clients to your platform in exchange for a referral partnership arrangement. Please share the program details."},
+
+    {"intent": "general_support", "subject": "How do I use this feature?", "body": "I am a new user and need help understanding how to set up my workspace and invite my team."},
+    {"intent": "general_support", "subject": "Need help setting up my workspace", "body": "Can someone guide me through setting up a new workspace? I am not sure where to begin."},
+    {"intent": "general_support", "subject": "Where can I find the user guide?", "body": "Please send me the user manual or a link to the help center so I can learn how to use the product."},
+    {"intent": "general_support", "subject": "Question about account settings", "body": "How do I change our company name, timezone, and notification settings on the account?"},
+    {"intent": "general_support", "subject": "Can you explain how this works?", "body": "I have a general question about how your service works and what is included in our plan."},
+    {"intent": "general_support", "subject": "Help with training our team", "body": "Could you arrange a short training session for our staff on how to use the platform?"},
+
+    {"intent": "unsubscribe", "subject": "Unsubscribe me", "body": "Please unsubscribe me from all marketing emails and newsletters."},
+    {"intent": "unsubscribe", "subject": "Stop marketing emails", "body": "Please stop sending marketing emails to this address. I want to opt out of all promotional communication."},
+    {"intent": "unsubscribe", "subject": "Opt me out", "body": "Opt me out of your email campaigns and remove my address from your mailing list."},
+    {"intent": "unsubscribe", "subject": "Remove from mailing list", "body": "Please remove this email from your mailing list and do not send any more promotional messages."},
+    {"intent": "unsubscribe", "subject": "No more newsletters", "body": "I do not want to receive your newsletter anymore. Please cancel my subscription to marketing emails."}
+  ]
+}

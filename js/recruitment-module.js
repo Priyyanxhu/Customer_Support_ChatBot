@@ -771,7 +771,12 @@ const RecruitmentModule = {
         });
         extractedText = extraction.text || '';
       } else {
-        extractedText = await OmniFileExtractor.readAsText(file);
+        extractedText = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => resolve('');
+          reader.readAsText(file);
+        });
       }
     } catch (err) {
       console.error("Resume extraction error:", err);

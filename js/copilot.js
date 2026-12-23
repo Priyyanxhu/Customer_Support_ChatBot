@@ -209,9 +209,19 @@ const Copilot = {
     }
     // 5. FINANCE REPORTING / ANOMALIES COMMANDS
     else if (lower.includes("finance") || lower.includes("anomaly") || lower.includes("budget") || lower.includes("variance") || lower.includes("cfo") || lower.includes("spend")) {
-      reply = `Generated **Q3 Financial Variance & Fraud Audit**:
-- **Budget:** $1.25M vs **Actuals:** $1.42M (+13.6% over-budget due to GPU R&D cluster).
-- **Critical Flag:** Blocked a suspicious **$48,500 Sunday wire request** from Skyward Media with recently changed bank details.`;
+      const data = OmniStorage.getData();
+      const fin = data.financeReporting || {};
+      const metrics = fin.summaryMetrics || {};
+      const anomalyCount = (fin.anomalies || []).length;
+      const criticalAnomalies = (fin.anomalies || []).filter(a => a.severity === 'Critical' || a.severity === 'High').length;
+
+      reply = `Generated **${fin.period || 'Financial Variance Audit'}**:
+- **Budget:** $${(metrics.totalBudget || 0).toLocaleString()} vs **Actuals:** $${(metrics.totalActual || 0).toLocaleString()} ${(metrics.varianceAmount || 0) >= 0 ? '+' : ''}$${(metrics.varianceAmount || 0).toLocaleString()} (${metrics.variancePercent || 0}%)
+- **Variance Direction:** ${metrics.direction || 'Balanced'}
+- **Anomalies:** ${anomalyCount} flagged (${criticalAnomalies} critical)
+- **Critical Alert:** ${criticalAnomalies > 0 ? `Blocked $${criticalAnomalies > 0 ? (fin.anomalies || [].find(a => a.severity === 'Critical') || fin.anomalies || [].find(a => a.severity === 'High') || {}).amount || '$0' : '$0'} wire anomaly` : 'No critical anomalies detected'}
+- **Auto-Remediation:** ${criticalAnomalies > 0 ? 'Frozen transactions require dual CFO authentication' : 'All transactions validated'}`;
+
       buttonLabel = "Inspect CFO Briefing Pack";
       actionCallback = () => { OmniApp.switchTab('finance'); };
     }

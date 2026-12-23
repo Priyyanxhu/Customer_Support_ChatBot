@@ -5,7 +5,7 @@
  */
 
 const OmniApp = {
-  currentTab: 'overview',
+  currentTab: 'home',
   sessionOperationsCount: 0,
   activityFeed: [],
 
@@ -38,6 +38,7 @@ const OmniApp = {
   init() {
     this.initTheme();
     this.setupNavigation();
+    this.renderHero();
     this.renderOverview();
     this.setupKeyboardShortcuts();
 
@@ -52,7 +53,7 @@ const OmniApp = {
 
     // Check query params if any
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['overview', 'invoices', 'emails', 'documents', 'recruitment', 'finance', 'itops'].includes(hash)) {
+    if (hash && ['home', 'overview', 'invoices', 'emails', 'documents', 'recruitment', 'finance', 'itops'].includes(hash)) {
       this.switchTab(hash);
     }
   },
@@ -158,7 +159,9 @@ const OmniApp = {
 
     SoundFX.tick();
 
-    if (tabName === 'overview') {
+    if (tabName === 'home') {
+      this.renderHero();
+    } else if (tabName === 'overview') {
       this.renderOverview();
     } else if (tabName === 'invoices') {
       if (window.InvoiceModule) window.InvoiceModule.render();
@@ -195,6 +198,162 @@ const OmniApp = {
     }
   },
 
+  renderHero() {
+    const container = document.getElementById('homeHeroContainer');
+    if (!container) return;
+
+    const agentNodes = [
+      { tab: 'invoices', icon: '🧾', name: 'Invoice & AP Automation', detail: '3-way PO match & GL extraction' },
+      { tab: 'emails', icon: '✉️', name: 'Customer Email Triage', detail: 'Urgency SLA & empathetic drafts' },
+      { tab: 'documents', icon: '📄', name: 'Legal Contract Review', detail: 'Clause risk & instant redlines' },
+      { tab: 'recruitment', icon: '👥', name: 'Talent & Onboarding', detail: 'JD scoring & interview loops' },
+      { tab: 'finance', icon: '📈', name: 'CFO Variance & Fraud', detail: 'Anomaly sentinel & board memos' },
+      { tab: 'itops', icon: '⚙️', name: 'IT Ops Self-Healing', detail: 'Runbook execution & IAM control' }
+    ];
+
+    const pillars = [
+      {
+        num: '01',
+        title: 'Multimodal Ingestion',
+        desc: 'Process raw PDFs, scanned invoices, CSV ledgers, and contract clauses with sub-second structured extraction.'
+      },
+      {
+        num: '02',
+        title: 'Deterministic Guardrails',
+        desc: 'Automated 3-way PO reconciliation, duplicate expense interception, and policy-backed wire holds.'
+      },
+      {
+        num: '03',
+        title: 'Unified AI Copilot',
+        desc: 'Control every operational department from a single voice-enabled command drawer or executive deck.'
+      }
+    ];
+
+    container.innerHTML = `
+      <div class="hero-page-wrapper">
+        <!-- Main Hero Showcase Canvas -->
+        <section class="hero-showcase-canvas">
+          <div class="hero-grid-pattern" aria-hidden="true"></div>
+          <div class="hero-ambient-orb hero-orb-primary" aria-hidden="true"></div>
+          <div class="hero-ambient-orb hero-orb-secondary" aria-hidden="true"></div>
+
+          <div class="hero-stage-layout">
+            <!-- Left Editorial Copy Column -->
+            <div class="hero-copy-col">
+              <div class="hero-status-pill">
+                <span class="pulse-dot"></span>
+                <span>Autonomous Enterprise Operations Mesh</span>
+              </div>
+
+              <h1 class="hero-display-title">
+                Intelligent Operations.<br>
+                <span class="hero-accent-gradient">Zero Manual Drag.</span>
+              </h1>
+
+              <p class="hero-lead-copy">
+                OmniFlow orchestrates specialized AI agents across Finance, Customer Support, Legal, HR, and IT Operations—turning complex enterprise workflows into instant, auditable outcomes.
+              </p>
+
+              <div class="hero-cta-group">
+                <button class="btn-hero-primary" onclick="OmniApp.switchTab('overview')">
+                  <span>Explore Workspaces</span>
+                  <span class="hero-cta-arrow" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </span>
+                </button>
+                <button class="btn-hero-secondary" onclick="Copilot.toggle()">
+                  <span>✦ Launch AI Copilot</span>
+                </button>
+                <button class="btn-hero-ghost" onclick="OmniApp.loadBenchmarkSuite(); OmniApp.switchTab('overview');">
+                  <span>Load Benchmark Suite</span>
+                </button>
+              </div>
+
+              <div class="hero-kpi-strip">
+                <div class="hero-kpi-item">
+                  <span class="hero-kpi-val">99.4%</span>
+                  <span class="hero-kpi-lbl">Extraction Precision</span>
+                </div>
+                <div class="hero-kpi-divider"></div>
+                <div class="hero-kpi-item">
+                  <span class="hero-kpi-val">&lt; 0.4s</span>
+                  <span class="hero-kpi-lbl">3-Way PO Match</span>
+                </div>
+                <div class="hero-kpi-divider"></div>
+                <div class="hero-kpi-item">
+                  <span class="hero-kpi-val">6 Agents</span>
+                  <span class="hero-kpi-lbl">24/7 Autonomous</span>
+                </div>
+                <div class="hero-kpi-divider"></div>
+                <div class="hero-kpi-item">
+                  <span class="hero-kpi-val">1,640+ hrs</span>
+                  <span class="hero-kpi-lbl">Reclaimed / Month</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Interactive Command Mesh Card -->
+            <div class="hero-visual-col">
+              <div class="hero-mesh-card">
+                <div class="hero-mesh-header">
+                  <div class="mesh-window-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="mesh-title">Live Multi-Agent Telemetry</span>
+                  <span class="mesh-live-pill">
+                    <span class="pulse-dot"></span>
+                    Nominal
+                  </span>
+                </div>
+
+                <div class="hero-mesh-list">
+                  ${agentNodes.map(node => `
+                    <button type="button" class="hero-mesh-row" onclick="OmniApp.switchTab('${node.tab}')">
+                      <div class="mesh-row-left">
+                        <span class="mesh-row-icon">${node.icon}</span>
+                        <div class="mesh-row-text">
+                          <strong>${node.name}</strong>
+                          <span>${node.detail}</span>
+                        </div>
+                      </div>
+                      <div class="mesh-row-right">
+                        <span class="mesh-row-arrow" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                          </svg>
+                        </span>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="hero-mesh-footer">
+                  <span>ERP • CRM • Legal • HRIS • ITSM Mesh</span>
+                  <button type="button" class="mesh-footer-link" onclick="OmniApp.openPitchModal()">View ROI Calculator →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-Pillar Architecture Highlights -->
+        <section class="hero-pillars-grid">
+          ${pillars.map(p => `
+            <div class="hero-pillar-card">
+              <span class="pillar-index">${p.num}</span>
+              <h3>${p.title}</h3>
+              <p>${p.desc}</p>
+            </div>
+          `).join('')}
+        </section>
+      </div>
+    `;
+  },
+
   renderOverview() {
     const container = document.getElementById('overviewModuleContainer');
     if (!container) return;
@@ -202,160 +361,79 @@ const OmniApp = {
     const data = OmniStorage.getData();
     const m = data.metrics;
 
+    const overviewCards = [
+      {
+        tab: 'invoices',
+        deptClass: 'dept-invoices',
+        icon: '🧾',
+        title: 'Invoice Information Extraction',
+        desc: 'Extracts line items, vendor details, and tax amounts with 3-way PO matching and NetSuite/SAP sync.'
+      },
+      {
+        tab: 'emails',
+        deptClass: 'dept-emails',
+        icon: '✉️',
+        title: 'Customer Email Triage',
+        desc: 'Classifies sentiment, customer urgency SLA, and generates context-aware empathetic drafted responses.'
+      },
+      {
+        tab: 'documents',
+        deptClass: 'dept-documents',
+        icon: '📄',
+        title: 'Document & Contract Processing',
+        desc: 'Scans MSAs, NDAs, and SOC 2 audits to detect liability caps, indemnification traps, and generate redlines.'
+      },
+      {
+        tab: 'recruitment',
+        deptClass: 'dept-recruitment',
+        icon: '👥',
+        title: 'Recruitment & Onboarding',
+        desc: 'Parses candidate resumes against JD criteria, synthesizes interview probes, and orchestrates zero-touch IT setup.'
+      },
+      {
+        tab: 'finance',
+        deptClass: 'dept-finance',
+        icon: '📈',
+        title: 'Financial Reporting & Anomalies',
+        desc: 'Generates CFO-level variance narratives and detects duplicate expense claims and fraudulent wire attempts.'
+      },
+      {
+        tab: 'itops',
+        deptClass: 'dept-itops',
+        icon: '⚙️',
+        title: 'IT Operations Automation',
+        desc: 'Autonomous service desk triage, self-healing cluster incident resolution, and zero-trust IAM role provisioning.'
+      }
+    ];
+
     container.innerHTML = `
-      <!-- Hero Banner -->
-      <div class="overview-hero">
-        <div class="hero-backdrop-glow"></div>
-        <div class="hero-text-col">
-          <div class="hero-badge">
-            <span class="pulse-dot"></span>
-            <span>Enterprise Multi-Agent Operational Orchestration</span>
-            <span class="badge-sparkle">✦</span>
-          </div>
-          <h1>Autonomous AI for <span class="hero-gradient-text">Business Operations</span></h1>
-          <p class="hero-desc">
-            Eliminating repetitive manual labor across <strong>Finance, Customer Support, Legal, HR, and IT Operations</strong> with high-precision autonomous multi-agent pipelines.
-          </p>
-        </div>
-      </div>
+      <!-- Hero Banner removed per user request -->
 
       <!-- Department Operational Modules Grid -->
       <div class="dept-cards-grid">
-        <!-- 1. Invoices -->
-        <div class="dept-card dept-invoices" onclick="OmniApp.switchTab('invoices')">
-          <div class="dept-glow-radial"></div>
-          <div class="dept-icon-row">
-            <div class="dept-icon-wrapper">
-              <span class="dept-icon">🧾</span>
+        ${overviewCards.map(card => `
+          <div class="dept-card ${card.deptClass}" onclick="OmniApp.switchTab('${card.tab}')">
+            <div class="dept-glow-radial"></div>
+            <div class="dept-icon-row">
+              <div class="dept-icon-wrapper">
+                <span class="dept-icon">${card.icon}</span>
+              </div>
             </div>
-            <span class="badge badge-accent">Finance AP</span>
-          </div>
-          <h3>Invoice Information Extraction</h3>
-          <p>Extracts line items, vendor details, and tax amounts with 3-way PO matching and NetSuite/SAP sync.</p>
-          <div class="dept-card-stats">
-            <span><strong>3-Way PO Match</strong></span>
-            <span class="card-link-cta">GL Auto-Classification <span class="arrow-glyph">→</span></span>
-          </div>
-        </div>
-
-        <!-- 2. Emails -->
-        <div class="dept-card dept-emails" onclick="OmniApp.switchTab('emails')">
-          <div class="dept-glow-radial"></div>
-          <div class="dept-icon-row">
-            <div class="dept-icon-wrapper">
-              <span class="dept-icon">✉️</span>
+            <h3>${card.title}</h3>
+            <p>${card.desc}</p>
+            <div class="dept-card-arrow-footer">
+              <span class="dept-arrow-circle" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
             </div>
-            <span class="badge badge-warning">Support & Ops</span>
           </div>
-          <h3>Customer Email Triage</h3>
-          <p>Classifies sentiment, customer urgency SLA, and generates context-aware empathetic drafted responses.</p>
-          <div class="dept-card-stats">
-            <span><strong>Multi-Class Intent</strong></span>
-            <span class="card-link-cta">SLA Sentiment Triage <span class="arrow-glyph">→</span></span>
-          </div>
-        </div>
-
-        <!-- 3. Documents -->
-        <div class="dept-card dept-documents" onclick="OmniApp.switchTab('documents')">
-          <div class="dept-glow-radial"></div>
-          <div class="dept-icon-row">
-            <div class="dept-icon-wrapper">
-              <span class="dept-icon">📄</span>
-            </div>
-            <span class="badge badge-neutral">Legal & Compliance</span>
-          </div>
-          <h3>Document & Contract Processing</h3>
-          <p>Scans MSAs, NDAs, and SOC 2 audits to detect liability caps, indemnification traps, and generate redlines.</p>
-          <div class="dept-card-stats">
-            <span><strong>Covenant Auditing</strong></span>
-            <span class="card-link-cta">Auto-Redlines <span class="arrow-glyph">→</span></span>
-          </div>
-        </div>
-
-        <!-- 4. Recruitment -->
-        <div class="dept-card dept-recruitment" onclick="OmniApp.switchTab('recruitment')">
-          <div class="dept-glow-radial"></div>
-          <div class="dept-icon-row">
-            <div class="dept-icon-wrapper">
-              <span class="dept-icon">👥</span>
-            </div>
-            <span class="badge badge-success">People Ops / HR</span>
-          </div>
-          <h3>Recruitment & Onboarding</h3>
-          <p>Parses candidate resumes against JD criteria, synthesizes interview probes, and orchestrates zero-touch IT setup.</p>
-          <div class="dept-card-stats">
-            <span><strong>Resume Parsing</strong></span>
-            <span class="card-link-cta">Competency Verification <span class="arrow-glyph">→</span></span>
-          </div>
-        </div>
-
-        <!-- 5. Finance -->
-        <div class="dept-card dept-finance" onclick="OmniApp.switchTab('finance')">
-          <div class="dept-glow-radial"></div>
-          <div class="dept-icon-row">
-            <div class="dept-icon-wrapper">
-              <span class="dept-icon">📈</span>
-            </div>
-            <span class="badge badge-accent">Finance Ops</span>
-          </div>
-          <h3>Financial Reporting & Anomalies</h3>
-          <p>Generates CFO-level variance narratives and detects duplicate expense claims and fraudulent wire attempts.</p>
-          <div class="dept-card-stats">
-            <span><strong>Variance Analysis</strong></span>
-            <span class="card-link-cta">GL Ledger Sentinel <span class="arrow-glyph">→</span></span>
-          </div>
-        </div>
-
-        <!-- 6. IT Ops -->
-        <div class="dept-card dept-itops" onclick="OmniApp.switchTab('itops')">
-          <div class="dept-glow-radial"></div>
-          <div class="dept-icon-row">
-            <div class="dept-icon-wrapper">
-              <span class="dept-icon">⚙️</span>
-            </div>
-            <span class="badge badge-danger">IT & DevOps</span>
-          </div>
-          <h3>IT Operations Automation</h3>
-          <p>Autonomous service desk triage, self-healing cluster incident resolution, and zero-trust IAM role provisioning.</p>
-          <div class="dept-card-stats">
-            <span><strong>Self-Healing Runbooks</strong></span>
-            <span class="card-link-cta">Zero-Touch MTTR <span class="arrow-glyph">→</span></span>
-          </div>
-        </div>
+        `).join('')}
       </div>
 
-      <!-- Live Enterprise Operations Feed -->
-      <div class="workspace-card live-feed-card" style="margin-top: 24px;">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="feed-live-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            </div>
-            <span>Live Enterprise Operations Event Stream</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button class="btn btn-sm btn-outline" style="font-size: 11px; padding: 3px 8px;" onclick="OmniApp.resetAllData()">Reset Session</button>
-            <span class="badge badge-success live-pulse-badge"><span class="badge-dot-live"></span>Live Pipeline</span>
-          </div>
-        </div>
-
-        <div id="liveActivityList" class="live-events-list">
-          ${this.activityFeed.length === 0 ? `
-            <div class="empty-feed-placeholder" style="text-align: center; padding: 28px 16px; color: var(--text-muted);">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin-bottom: 8px; opacity: 0.6;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <div style="font-size: 13.5px; font-weight: 700; color: var(--text-bright); margin-bottom: 4px;">Operations Mesh Ready & Listening</div>
-              <div style="font-size: 12px; color: var(--text-muted);">No operations executed in this session yet. Upload an invoice, classify an email, audit a contract, or execute an IT runbook to stream live events.</div>
-            </div>
-          ` : this.activityFeed.map(item => `
-            <div class="event-stream-row">
-              <span class="event-time">${item.time}</span>
-              <span class="event-dept-badge dept-badge-${item.dept.toLowerCase().replace(/[^a-z]/g, '')}">${item.dept}</span>
-              <span class="event-desc">${item.desc}</span>
-              <span class="event-tag">${item.tag}</span>
-            </div>
-          `).join('')}
-        </div>
-      </div>
+      <!-- Live Enterprise Operations Feed removed per user request -->
     `;
   },
 
@@ -473,7 +551,8 @@ const OmniApp = {
     this.showToast("Enterprise Benchmark Evaluation Suite Loaded!");
   },
 
-  showToast(msg) {
+  showToast(msg, options = {}) {
+    const duration = (options && typeof options.duration === 'number') ? options.duration : 2800;
     let toast = document.getElementById('appToast');
     if (!toast) {
       toast = document.createElement('div');
@@ -485,7 +564,7 @@ const OmniApp = {
     toast.classList.add('show');
     setTimeout(() => {
       toast.classList.remove('show');
-    }, 2800);
+    }, duration);
   },
 
   closeModal() {

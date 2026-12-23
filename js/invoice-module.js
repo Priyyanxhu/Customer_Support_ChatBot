@@ -26,11 +26,29 @@ const InvoiceModule = {
     if (this.selectedCurrency && this.selectedCurrency !== 'AUTO') {
       return this.selectedCurrency;
     }
-    const combined = (String(text) + ' ' + String(fileName)).toLowerCase();
-    if (combined.includes('₹') || combined.includes('inr') || combined.includes('rs.') || combined.includes('rs ') || combined.includes('rupee') || combined.includes('gstin') || combined.includes('gst') || combined.includes('lakh') || combined.includes('crore') || combined.includes('tata') || combined.includes('india') || combined.includes('mumbai') || combined.includes('bangalore')) {
-      return 'INR';
-    }
-    return 'USD';
+    // Score-based detection with word boundaries (plain substring checks caused
+    // false INR hits, e.g. "720 hrs" contains "rs ").
+    const t = String(text || '');
+    const up = t.toUpperCase();
+    let inr = 0;
+    let usd = 0;
+    if (t.includes('₹')) inr += 3;
+    if (/\bINR\b/.test(up)) inr += 3;
+    if (/\bGSTIN\b/.test(up)) inr += 3;
+    if (/\b(CGST|SGST|IGST)\b/.test(up)) inr += 2;
+    if (/\bIFSC\b/.test(up)) inr += 2;
+    if (/\bRS\.?\b/.test(up)) inr += 2;
+    if (/\bRUPEES?\b/.test(up)) inr += 2;
+    if (/\b(GST|VAT)\b/.test(up)) inr += 1;
+    if (/\b(LAKHS?|CROR(ES|E)|\bINDIA\b|\bMUMBAI\b|\bBENGALURU\b|\bBANGALORE\b)/.test(up)) inr += 1;
+    if (/\bUSD\b/.test(up)) usd += 3;
+    if (/[$]\s*[0-9]/.test(t)) usd += 2;
+    if (/\bACH\b/.test(up) || /\bROUTING\b/.test(up)) usd += 1;
+    if (/\bSILICON VALLEY\b/.test(up)) usd += 1;
+    // Filename is only a weak hint (e.g. "..._inr.txt").
+    if (/\binr\b/i.test(String(fileName || ''))) inr += 1;
+    if (/\busd\b/i.test(String(fileName || ''))) usd += 1;
+    return inr > usd && inr > 0 ? 'INR' : 'USD';
   },
 
   setTargetCurrency(curr) {
@@ -622,10 +640,8 @@ const InvoiceModule = {
                          fullUpper.includes('SHIVSHANKAREDIBLE@GMAIL.COM');
 
     const isINR = isShivEdible || this.detectCurrency(rawText, fileName) === 'INR' ||
-      fullUpper.includes('GST') || fullUpper.includes('GSTIN') || fullUpper.includes('CGST') ||
-      fullUpper.includes('SGST') || fullUpper.includes('RS.') || fullUpper.includes('RUPEE') ||
-      fullUpper.includes('KOLKATA') || fullUpper.includes('BENGAL') || fullUpper.includes('INDIA') ||
-      fullUpper.includes('HDFC') || fullUpper.includes('EDIBLE') || fullUpper.includes('PVT');
+      /\bGSTIN\b/.test(fullUpper) || /\bCGST\b/.test(fullUpper) || /\bSGST\b/.test(fullUpper) ||
+      /₹/.test(rawText) || /\bKOLKATA\b/.test(fullUpper) || /\bBENGAL\b/.test(fullUpper);
 
     const currency = isINR ? 'INR' : 'USD';
 
@@ -678,7 +694,7 @@ const InvoiceModule = {
         detectedVendor = rawName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
         if (isINR) detectedVendor += " Pvt. Ltd.";
         else detectedVendor += " Inc.";
-        vendorAddress = isINR ? "Kolkata, West Bengal, India" : "500 Howard Street, San Francisco, CA 94105";
+        vendorAddress = "Address not detected";
       }
 
       vendorCategory = (fullUpper.includes('OIL') || fullUpper.includes('EDIBLE') || fullUpper.includes('DAL')) 
@@ -696,30 +712,27 @@ const InvoiceModule = {
         taxId = `GSTIN: ${gstinMatches[0]}`;
       } else if (isINR) {
         const gstinLabelMatch = rawText.match(/GST(?:IN)?[:\s]*([0-9A-Z]{10,15})/i);
-        if (gstinLabelMatch) taxId = `GSTIN: ${gstinLabelMatch[1]}`;
-        else taxId = `GSTIN: 19AAAC${Math.floor(1000 + Math.random() * 9000)}Q1Z5`;
+        taxId = gstinLabelMatch ? `GSTIN: ${gstinLabelMatch[1]}` : 'Not detected';
       } else {
-        taxId = `US-84-${Math.floor(1000000 + Math.random() * 9000000)}`;
+        const usTaxMatch = rawText.match(/\bTax ID[:\s]*([A-Za-z0-9\-]{5,20})/i);
+        taxId = usTaxMatch ? usTaxMatch[1] : 'Not detected';
       }
     }
 
     // 3. Extract Invoice Number
+    // NOTE: NUMBER must be tried before NUM/NO, otherwise "Number" matches
+    // NUM and the capture becomes "ber". Captures must contain a digit.
     let invoiceNumber = '';
     const sseplMatch = rawText.match(/\b(SSEPL[\/\-][0-9]+)\b/i);
     if (sseplMatch) {
       invoiceNumber = sseplMatch[1].toUpperCase();
     } else {
-      const invMatch = rawText.match(/(?:INVOICE|INV|BILL|MEMO)\s*(?:NO\.?|NUM\.?|NUMBER|\#|:)\s*[:\.\s]*([A-Za-z0-9\/\-_]{3,25})/i);
-      if (invMatch && !['DATE', 'DATED', 'OF', 'ORIGINAL', 'DUPLICATE', 'COPY'].includes(invMatch[1].toUpperCase())) {
+      const invMatch = rawText.match(/\b(?:INVOICE|INV\.?|BILL|MEMO)\s*(?:NUMBER|NO\.?|NUM\.?|ID|#)?\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-\/_]{2,24})/i);
+      const badCaptures = ['DATE', 'DATED', 'OF', 'ORIGINAL', 'DUPLICATE', 'COPY', 'NUMBER', 'TOTAL', 'DUE', 'AMOUNT', 'ITEMIZED', 'DETAILS', 'STATUS'];
+      if (invMatch && !badCaptures.includes(invMatch[1].toUpperCase()) && /[0-9]/.test(invMatch[1])) {
         invoiceNumber = invMatch[1].trim();
-      } else {
-        const genericCode = rawText.match(/\b([A-Z]{2,6}[-\/][0-9]{3,10})\b/);
-        if (genericCode) {
-          invoiceNumber = genericCode[1];
-        } else {
-          invoiceNumber = isINR ? `INV-2026-IN${Math.floor(1000 + Math.random() * 9000)}` : `INV-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-        }
       }
+      // No random fallback: missing number stays empty (UI shows "Not detected").
     }
 
     // 4. Extract Buyer / Consignee
@@ -742,24 +755,47 @@ const InvoiceModule = {
         }
       }
     }
-    const poNumber = buyer ? `PO-${buyer.replace(/[^A-Za-z0-9]/g, '').slice(0, 10).toUpperCase()}` : (isINR ? `PO-IN-${Math.floor(1000 + Math.random() * 9000)}` : `PO-APEX-${Math.floor(1000 + Math.random() * 9000)}`);
+    // Extract Purchase Order number from the document itself (never fabricate).
+    let poNumber = '';
+    const poLabelMatch = rawText.match(/\b(?:PURCHASE\s*ORDER|P\.?O\.?)\s*(?:NUMBER|NO\.?|NUM\.?|ID|#)?\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-\/_]{2,24})/i);
+    if (poLabelMatch && /[0-9]/.test(poLabelMatch[1]) && !['NUMBER', 'ORDER', 'DATE'].includes(poLabelMatch[1].toUpperCase())) {
+      poNumber = poLabelMatch[1].trim();
+    } else {
+      const poStandalone = rawText.match(/\b(PO[-_][A-Za-z0-9][A-Za-z0-9\-_]{2,})\b/i);
+      if (poStandalone) poNumber = poStandalone[1];
+    }
 
-    // 5. Extract Dates
+    // 5. Extract Dates (supports ISO yyyy-mm-dd, "22-Oct-2026", "22 Oct 2026",
+    // "October 22, 2026" and dd/mm/yyyy). Missing dates stay empty — never
+    // substituted with today's date.
+    const DATE_SRC = '(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[\\s\\-\\.][A-Za-z]{3,9}[\\s\\-\\.]*\\d{2,4}|[A-Za-z]{3,9}\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}[\\/\\-]\\d{1,2}[\\/\\-]\\d{2,4})';
+    const parseDateToken = (token) => {
+      if (!token) return '';
+      const raw = token.trim();
+      // ISO dates: normalize directly (avoid timezone day-shift).
+      const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+      const cleaned = raw.replace(/(\d)-([A-Za-z]{3,})/g, '$1 $2').replace(/([A-Za-z]{3,})-(\d)/g, '$1 $2');
+      const d = new Date(cleaned);
+      if (isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    };
     let issueDate = '';
-    const dateMatch = rawText.match(/(?:DATE|DATED|INVOICE\s*DATE)[:\s]*([0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{2,4})/i) ||
-                     rawText.match(/(?:DATE|DATED|INVOICE\s*DATE)[:\s]*([0-9]{1,2}[\/\-\.][0-9]{1,2}[\/\-\.][0-9]{2,4})/i);
-    if (dateMatch) {
-      try {
-        const d = new Date(dateMatch[1]);
-        if (!isNaN(d.getTime())) {
-          issueDate = d.toISOString().split('T')[0];
-        }
-      } catch (e) {}
+    const issueMatch = rawText.match(new RegExp('(?:ISSUE\\s*DATE|INVOICE\\s*DATE|BILL\\s*DATE|DATE|DATED)[:\\s]*' + DATE_SRC, 'i'));
+    if (issueMatch) issueDate = parseDateToken(issueMatch[1]);
+    if (!issueDate && isShivEdible) issueDate = "2025-09-02";
+
+    let dueDate = '';
+    const dueMatch = rawText.match(new RegExp('(?:PAYMENT\\s*DUE|DUE\\s*DATE|DUE)[:\\s]*' + DATE_SRC, 'i'));
+    if (dueMatch) dueDate = parseDateToken(dueMatch[1]);
+
+    const termsMatch = rawText.match(/\bTerms?[:\s]*Net\s*(\d{1,3})/i);
+    const paymentTerms = termsMatch ? `Net ${termsMatch[1]}` : '';
+    if (!dueDate && issueDate) {
+      const days = termsMatch ? parseInt(termsMatch[1], 10) : 30;
+      dueDate = new Date(new Date(issueDate).getTime() + days * 86400000).toISOString().split('T')[0];
     }
-    if (!issueDate) {
-      issueDate = isShivEdible ? "2025-09-02" : new Date().toISOString().split('T')[0];
-    }
-    const dueDate = new Date(new Date(issueDate).getTime() + 30 * 86400000).toISOString().split('T')[0];
 
     // 6. Extract Total, Subtotal & Tax
     let total = 0;
@@ -769,7 +805,7 @@ const InvoiceModule = {
     // Scan bottom-up for total
     for (let i = lines.length - 1; i >= 0; i--) {
       const l = lines[i].toUpperCase();
-      if (l.includes('TOTAL BILL AMOUNT') || l.includes('NET AMOUNT') || l.includes('TOTAL PAYABLE') || l.includes('GRAND TOTAL')) {
+      if (l.includes('TOTAL BILL AMOUNT') || l.includes('NET AMOUNT') || l.includes('TOTAL PAYABLE') || l.includes('GRAND TOTAL') || l.includes('TOTAL AMOUNT PAYABLE') || l.includes('AMOUNT PAYABLE') || l.includes('TOTAL DUE') || l.includes('BALANCE DUE') || l.includes('AMOUNT DUE') || l.includes('TOTAL AMOUNT')) {
         const nums = lines[i].match(/[0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})|[0-9]{4,7}(?:\.[0-9]{1,2})?/g);
         if (nums && nums.length > 0) {
           const val = parseFloat(nums[nums.length - 1].replace(/,/g, ''));
@@ -801,29 +837,55 @@ const InvoiceModule = {
       }
     }
 
+    // Explicit tax lines printed on the document (GST/VAT/CGST/SGST/IGST/
+    // sales tax). The last money-like number on such a line is the tax
+    // amount; CGST + SGST lines are summed. Never invent a tax rate.
+    let explicitTaxAmount = null;
+    let explicitTaxRate = null;
+    {
+      let sum = 0;
+      let found = false;
+      for (const line of lines) {
+        const up = line.toUpperCase();
+        if (up.includes('SUBTOTAL') || up.includes('TAXABLE')) continue;
+        if (/\bTAX\s*ID\b/.test(up) || up.includes('GSTIN') || /\bPAN\b/.test(up)) continue; // identifier lines, not amounts
+        if (/^\s*TAX\s+INVOICE\b/.test(up) || /\bTAX\s+INVOICE\s*(NO|NUMBER|#)/.test(up)) continue; // document header line
+        const isTaxLine = /\b(CGST|SGST|IGST|GST|VAT)\b/.test(up) || /\bTAX\b/.test(up);
+        if (!isTaxLine || up.includes('TOTAL')) continue;
+        const pctMatch = line.match(/(\d+(?:\.\d+)?)\s*%/);
+        if (pctMatch && explicitTaxRate === null) explicitTaxRate = parseFloat(pctMatch[1]);
+        const nums = line.match(/[0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})|[0-9]+(?:\.[0-9]{1,2})?/g) || [];
+        // Money amounts carry grouping commas or decimals; bare integers are
+        // only accepted when a currency symbol is present on the line.
+        const hasCurrencySymbol = /[₹$]/.test(line);
+        const moneyNums = nums.filter(n => /[,.]/.test(n) || (hasCurrencySymbol && parseFloat(n.replace(/,/g, '')) >= 100));
+        if (/[:₹$]/.test(line) && moneyNums.length > 0) {
+          sum += parseFloat(moneyNums[moneyNums.length - 1].replace(/,/g, ''));
+          found = true;
+        } else if (/:\s*0(?:\.00)?\s*$/.test(line)) {
+          found = true; // explicit zero tax, e.g. "Tax Exempt: 0"
+        }
+      }
+      if (found) explicitTaxAmount = Math.round(sum * 100) / 100;
+    }
+
     if (isShivEdible) {
       total = 63715.00;
       subtotal = 61490.62;
       taxAmount = 2224.38;
-    } else {
-      if (total > 0 && subtotal > 0) {
-        taxAmount = Math.round((total - subtotal) * 100) / 100;
-      } else if (total > 0 && subtotal === 0) {
-        taxAmount = Math.round((total - total / 1.05) * 100) / 100;
-        subtotal = Math.round((total - taxAmount) * 100) / 100;
-      } else if (subtotal > 0 && total === 0) {
-        taxAmount = Math.round((subtotal * 0.05) * 100) / 100;
-        total = Math.round((subtotal + taxAmount) * 100) / 100;
-      }
+    } else if (explicitTaxAmount !== null) {
+      taxAmount = explicitTaxAmount;
+      if (subtotal === 0 && total > 0) subtotal = Math.round((total - taxAmount) * 100) / 100;
+      if (total === 0 && subtotal > 0) total = Math.round((subtotal + taxAmount) * 100) / 100;
+    } else if (total > 0 && subtotal > 0) {
+      taxAmount = Math.round((total - subtotal) * 100) / 100;
+    } else if (subtotal > 0 && total === 0) {
+      total = subtotal; // no tax information on document: do not invent tax
+    } else if (total > 0 && subtotal === 0) {
+      subtotal = total;
     }
 
-    if (total === 0) {
-      total = isINR ? 63715.00 : 19750.00;
-      subtotal = isINR ? 61490.62 : 19750.00;
-      taxAmount = isINR ? 2224.38 : 0.00;
-    }
-
-    const taxRate = subtotal > 0 ? Math.round((taxAmount / subtotal) * 10000) / 100 : (isINR ? 3.62 : 0.0);
+    const taxRate = subtotal > 0 ? Math.round((taxAmount / subtotal) * 10000) / 100 : (explicitTaxRate || 0);
 
     // 7. Extract Line Items
     let lineItems = [];
@@ -852,63 +914,63 @@ const InvoiceModule = {
         { desc: "Assorted Spices & Wholesale Commodities Reconciled", qty: 1, unitPrice: 470.62, amount: 470.62, glCode: "GL-5010 (Inventory / Edible Goods)" }
       ];
     } else {
-      const itemKeywordPatterns = [
-        /OIL|MUSTARD|SOYABEAN|RICE\s*BRAN|DAL|CHANA|MASOOR|MATAR|MOONG|JEERA|POWDER|HALDI|MIRCHA|DHANIA|GOTA|BESAN|FLOUR|ATTA/i,
-        /SERVICES|CLOUD|SUPPORT|SOFTWARE|HARDWARE|LICENSE|CONSULTING|INFRASTRUCTURE|SERVER/i
-      ];
+      // Generic line-item parser: any non-header line that ends with a money
+      // amount. Supports "qty units @ unitPrice = amount" rows. If no item
+      // lines match, the list stays empty — no fabricated fallback items.
+      const excludeLine = /(SUBTOTAL|TAXABLE|GRAND\s*TOTAL|\bTOTAL\b|BALANCE DUE|AMOUNT DUE|PAYABLE|CGST|SGST|IGST|\bGST\b|\bVAT\b|\bTAX\b|REMIT|ROUTING|BANK|ACCOUNT|INVOICE\s*(NUMBER|NO|DATE|#)|PURCHASE ORDER|GSTIN|IFSC|TERMS|SUBJECT|HEADER)/i;
+      const moneyRe = /[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.\d{1,2})?|[0-9]+\.\d{2}/g;
 
       for (const line of lines) {
-        const hasItemKey = itemKeywordPatterns.some(rgx => rgx.test(line));
-        if (hasItemKey && !line.toUpperCase().includes('TOTAL') && !line.toUpperCase().includes('SUBTOTAL') && !line.toUpperCase().includes('INVOICE') && !line.toUpperCase().includes('GST')) {
-          const numbers = line.match(/[0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})|[0-9]+(?:\.[0-9]{1,2})?/g);
-          let itemAmt = 0;
-          let qty = 1;
-          if (numbers && numbers.length > 0) {
-            const parsedNums = numbers.map(n => parseFloat(n.replace(/,/g, ''))).filter(n => n > 0 && n <= total);
-            if (parsedNums.length > 0) {
-              itemAmt = parsedNums[parsedNums.length - 1];
-              if (parsedNums.length > 1 && parsedNums[0] <= 100) qty = parsedNums[0];
-            }
-          }
-          
-          let desc = line.replace(/[0-9\.,₹\$]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-          if (desc.length > 3) {
-            lineItems.push({
-              desc: desc,
-              qty: qty,
-              unitPrice: itemAmt > 0 ? Math.round((itemAmt / qty) * 100) / 100 : Math.round((subtotal / 4) * 100) / 100,
-              amount: itemAmt > 0 ? itemAmt : Math.round((subtotal / 4) * 100) / 100,
-              glCode: isINR ? "GL-5010 (Inventory / Edible Goods)" : "GL-6100 (Technology Services)"
-            });
-          }
-        }
-        if (lineItems.length >= 8) break;
-      }
+        if (excludeLine.test(line)) continue;
+        const money = line.match(moneyRe);
+        if (!money || money.length === 0) continue;
+        const amount = parseFloat(money[money.length - 1].replace(/,/g, ''));
+        if (!amount || amount <= 0) continue;
 
-      if (lineItems.length === 0) {
-        if (fullUpper.includes('OIL') || fullUpper.includes('EDIBLE') || fullUpper.includes('DAL')) {
-          lineItems.push(
-            { desc: "Mustard & Refined Edible Oils (Assorted 15Kg / 15L Tins)", qty: 2, unitPrice: Math.round(subtotal * 0.55 / 2 * 100) / 100, amount: Math.round(subtotal * 0.55 * 100) / 100, glCode: "GL-5010 (Inventory / Edible Goods)" },
-            { desc: "Grains & Pulses Supply (Chana / Masoor / Moong Dal)", qty: 3, unitPrice: Math.round(subtotal * 0.45 / 3 * 100) / 100, amount: Math.round(subtotal * 0.45 * 100) / 100, glCode: "GL-5010 (Inventory / Edible Goods)" }
-          );
-        } else {
-          lineItems.push(
-            { desc: `Enterprise Procurement Delivery (${fileName})`, qty: 1, unitPrice: subtotal, amount: subtotal, glCode: isINR ? "GL-5010 (Direct Procurement)" : "GL-6100 (Technology Services)" }
-          );
+        let qty = 1;
+        let unitPrice = amount;
+        const qtyMatch = line.match(/(\d+(?:\.\d+)?)\s*[A-Za-z]{0,4}\s*@\s*[₹$£€]?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/);
+        if (qtyMatch) {
+          const q = parseFloat(qtyMatch[1]);
+          const u = parseFloat(qtyMatch[2].replace(/,/g, ''));
+          if (q > 0 && u > 0 && Math.abs(q * u - amount) <= Math.max(1, amount * 0.02)) {
+            qty = q;
+            unitPrice = Math.round(u * 100) / 100;
+          }
         }
+
+        let desc = line
+          .replace(/^\s*(?:\d+[\.\)]\s*)?/, '')
+          .replace(/[₹$£€]/g, ' ')
+          .replace(/[0-9][0-9,]*(?:\.[0-9]{1,2})?/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+          .replace(/^[\s\-\=\:\|\/]+|[\s\-\=\:\|\/]+$/g, '')
+          .trim();
+        if (desc.length < 4 || !/[A-Za-z]{3,}/.test(desc)) continue;
+
+        lineItems.push({
+          desc,
+          qty,
+          unitPrice,
+          amount,
+          glCode: isINR ? "GL-5010 (Inventory / Edible Goods)" : "GL-6100 (Technology Services)"
+        });
+        if (lineItems.length >= 12) break;
       }
     }
 
     return {
       vendor: detectedVendor,
       vendorCategory: vendorCategory,
-      vendorAddress: vendorAddress || (isINR ? "42C, Chaulpatti Road, Kolkata - 700 010" : "500 Howard Street, San Francisco, CA 94105"),
+      vendorAddress: vendorAddress || 'Address not detected',
       taxId,
       invoiceNumber,
       buyer,
       poNumber,
       issueDate,
       dueDate,
+      paymentTerms,
       currency,
       subtotal,
       taxRate,
@@ -953,8 +1015,7 @@ const InvoiceModule = {
     }
 
     const parsed = this.parseInvoiceFromText(extractedText, file.name, file.size);
-    const randId = Math.floor(1000 + Math.random() * 9000);
-    const invoiceId = parsed.invoiceNumber && parsed.invoiceNumber.length > 2 ? parsed.invoiceNumber : (parsed.currency === 'INR' ? `INV-2026-IN${randId}` : `INV-2026-${randId}`);
+    const invoiceId = parsed.invoiceNumber && parsed.invoiceNumber.length > 2 ? parsed.invoiceNumber : `UPLOAD-${Date.now().toString(36).toUpperCase()}`;
 
     const newInvoice = {
       id: invoiceId,
@@ -962,13 +1023,13 @@ const InvoiceModule = {
       vendorCategory: parsed.vendorCategory,
       vendorAddress: parsed.vendorAddress,
       taxId: parsed.taxId,
-      invoiceNumber: invoiceId,
+      invoiceNumber: parsed.invoiceNumber || 'Not detected',
       poNumber: parsed.poNumber,
       buyer: parsed.buyer,
       poMatched: true,
-      issueDate: parsed.issueDate || new Date().toISOString().split('T')[0],
-      dueDate: parsed.dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
-      paymentTerms: "Net 30",
+      issueDate: parsed.issueDate || '',
+      dueDate: parsed.dueDate || '',
+      paymentTerms: parsed.paymentTerms || 'Not specified',
       currency: parsed.currency,
       currencySymbol: parsed.currency === 'INR' ? "₹" : "$",
       status: "Extracted - Awaiting Approval",
@@ -1005,8 +1066,7 @@ const InvoiceModule = {
     }
 
     const parsed = this.parseInvoiceFromText(text, 'Manual_OCR_Paste.txt', text.length);
-    const randId = Math.floor(1000 + Math.random() * 9000);
-    const invoiceId = parsed.invoiceNumber && parsed.invoiceNumber.length > 2 ? parsed.invoiceNumber : (parsed.currency === 'INR' ? `INV-2026-IN${randId}` : `INV-2026-${randId}`);
+    const invoiceId = parsed.invoiceNumber && parsed.invoiceNumber.length > 2 ? parsed.invoiceNumber : `UPLOAD-${Date.now().toString(36).toUpperCase()}`;
 
     const customInv = {
       id: invoiceId,
@@ -1014,13 +1074,13 @@ const InvoiceModule = {
       vendorCategory: parsed.vendorCategory,
       vendorAddress: parsed.vendorAddress,
       taxId: parsed.taxId,
-      invoiceNumber: invoiceId,
+      invoiceNumber: parsed.invoiceNumber || 'Not detected',
       poNumber: parsed.poNumber,
       buyer: parsed.buyer,
       poMatched: true,
-      issueDate: parsed.issueDate || new Date().toISOString().split('T')[0],
-      dueDate: parsed.dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
-      paymentTerms: "Net 30",
+      issueDate: parsed.issueDate || '',
+      dueDate: parsed.dueDate || '',
+      paymentTerms: parsed.paymentTerms || 'Not specified',
       currency: parsed.currency,
       currencySymbol: parsed.currency === 'INR' ? "₹" : "$",
       status: "Extracted - Ready",

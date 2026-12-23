@@ -248,6 +248,7 @@ const ITOpsModule = {
         screen.scrollTop = screen.scrollHeight;
         SoundFX.success();
         OmniApp.showToast(`Runbook "${this.currentRunbook.name}" executed successfully!`);
+        OmniApp.logActivity("IT Ops", `Executed runbook "${this.currentRunbook.name}" on ${this.currentRunbook.target}`, "Runbook Execution");
         OmniApp.incrementAutomations();
       }
     }, 450);
@@ -280,7 +281,47 @@ const ITOpsModule = {
 
   viewFullAudit(incId) {
     SoundFX.tick();
-    OmniApp.showToast(`Exported full telemetry audit log for ${incId}`);
+    const esc = (v) => String(v === undefined || v === null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const data = OmniStorage.getData();
+    const inc = ((data.itOps && data.itOps.activeIncidents) || []).find(i => i.id === incId);
+    if (!inc) {
+      OmniApp.showToast(`Incident ${incId} not found.`);
+      return;
+    }
+    const modal = document.getElementById('customInputModal');
+    const title = document.getElementById('customModalTitle');
+    const body = document.getElementById('customModalBody');
+    if (!modal || !title || !body) {
+      OmniApp.showToast(`Telemetry for ${inc.id}: ${inc.stepsTaken.length} step(s) recorded.`);
+      return;
+    }
+    title.textContent = `Telemetry Audit — ${inc.id}`;
+    const steps = (inc.stepsTaken || [])
+      .map((s, idx) => `<li>${idx + 1}. ${esc(s)}</li>`)
+      .join('');
+    const rawLog = (inc.stepsTaken || [])
+      .map((s, idx) => `[${idx + 1}] ${s}`)
+      .join('\n');
+    body.innerHTML = `
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+        <div><strong>Incident</strong><div style="color: var(--text-muted); font-size: 13px;">${esc(inc.id)} — ${esc(inc.title)}</div></div>
+        <div><strong>Severity</strong><div style="color: var(--text-muted); font-size: 13px;">${esc(inc.severity)}</div></div>
+        <div><strong>Target Service</strong><div style="color: var(--text-muted); font-size: 13px;"><code>${esc(inc.service)}</code></div></div>
+        <div><strong>Assigned Bot</strong><div style="color: var(--text-muted); font-size: 13px;">${esc(inc.assignedBot)}</div></div>
+        <div><strong>Status</strong><div style="color: var(--text-muted); font-size: 13px;">${esc(inc.status)}</div></div>
+        <div><strong>Remediation Steps</strong><div style="color: var(--text-muted); font-size: 13px;">${(inc.stepsTaken || []).length} recorded</div></div>
+      </div>
+      <strong>Self-Healing Sequence</strong>
+      <ol style="margin: 8px 0 14px 18px; font-size: 13px; line-height: 1.7;">${steps}</ol>
+      <strong>Raw Telemetry Log</strong>
+      <pre style="margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--bg-surface-elevated); border: 1px solid var(--border-light); font-size: 12px; white-space: pre-wrap; max-height: 260px; overflow: auto;">${esc(rawLog)}</pre>
+      <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+        <button class="btn btn-outline" onclick="OmniApp.closeModal()">Close</button>
+      </div>
+    `;
+    modal.classList.add('active');
   },
 
   simulateNewIncident() {
@@ -308,9 +349,29 @@ const ITOpsModule = {
   },
 
   runAllPending() {
+    const data = OmniStorage.getData();
+    const incidents = (data.itOps && data.itOps.activeIncidents) || [];
+    const pending = incidents.filter(inc =>
+      /\bP[34]\b/.test(inc.severity || '') && !String(inc.status || '').includes('Auto-Resolved')
+    );
+    if (pending.length === 0) {
+      SoundFX.tick();
+      OmniApp.showToast('No pending P3/P4 incidents to auto-resolve.');
+      return;
+    }
+    pending.forEach(inc => {
+      inc.status = 'Auto-Resolved (Batch Low/Medium Priority)';
+      inc.stepsTaken.push(
+        'Batch auto-resolve executed from OmniFlow IT Ops console',
+        'Post-remediation health check passing — ticket closed by automation'
+      );
+    });
+    OmniStorage.saveData(data);
+    this.render();
     SoundFX.success();
-    OmniApp.showToast("Auto-resolved all low and medium priority IT tickets across fleets!");
-    OmniApp.incrementAutomations(4);
+    OmniApp.showToast(`Auto-resolved ${pending.length} P3/P4 incident(s) across fleets.`);
+    OmniApp.logActivity("IT Ops", `Batch auto-resolved ${pending.length} P3/P4 incident(s)`, "Batch Remediation");
+    OmniApp.incrementAutomations(pending.length);
   }
 };
 

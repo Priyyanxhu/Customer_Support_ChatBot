@@ -439,7 +439,33 @@ const FinanceModule = {
       OmniApp.logActivity("Finance", "Audit completed: 3 high-confidence ledger anomalies flagged ($50.6k)", "Audit Sentinel");
       OmniApp.showToast("Audit completed: 3 high-confidence anomalies confirmed.");
       OmniApp.incrementAutomations();
+
+      // Auto-detect new threshold breaches
+      this.detectThresholdBreaches();
     }, 600);
+  },
+
+  detectThresholdBreaches() {
+    const data = OmniStorage.getData();
+    const fin = data.financeReporting;
+    if (!fin || !fin.departmentVariances) return;
+
+    const alerts = [];
+    fin.departmentVariances.forEach(v => {
+      if (v.status === 'Critical Overrun' && v.variance > 0) {
+        alerts.push(`🚨 ${v.dept}: Critical overrun of $${v.variance.toLocaleString()} (${v.pct}%) - Immediate CFO review required`);
+      } else if (v.status === 'Over Budget' && v.variance > 0) {
+        alerts.push(`⚠️ ${v.dept}: Over budget by $${v.variance.toLocaleString()} (${v.pct}%) - Monitor closely`);
+      } else if (v.status === 'Under Budget' && v.variance < 0) {
+        alerts.push(`✅ ${v.dept}: Under budget by $${Math.abs(v.variance).toLocaleString()} (${Math.abs(v.pct)}%) - Savings opportunity`);
+      }
+    });
+
+    if (alerts.length > 0) {
+      const anomalyCount = (fin.anomalies || []).length;
+      OmniApp.showToast(`Threshold analysis: ${alerts.length} department(s) breached | ${anomalyCount} anomaly(s) active`);
+      alerts.forEach(a => OmniApp.showToast(a, { duration: 6000 }));
+    }
   },
 
   freezeTransaction(anomId) {
