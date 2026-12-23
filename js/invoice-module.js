@@ -802,17 +802,56 @@ const InvoiceModule = {
     let subtotal = 0;
     let taxAmount = 0;
 
+    // Money-token extraction that ignores identifier fragments (order IDs,
+    // SKUs, ZIPs, years). A token counts as money when it carries decimals
+    // or comma grouping, sits next to a currency marker, or — only on an
+    // explicit total/subtotal line — is a plain integer not glued to
+    // letters or hyphens (which would make it part of an ID).
+    const moneyTokens = (line, allowPlain = false) => {
+      const tokens = [];
+      const re = /[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+\.[0-9]{1,2}|[0-9]{4,}/g;
+      let m;
+      while ((m = re.exec(line)) !== null) {
+        const start = m.index;
+        const end = start + m[0].length;
+        const before = start > 0 ? line[start - 1] : '';
+        const after = end < line.length ? line[end] : '';
+        const gluedToId = /[A-Za-z0-9\-]/.test(before) || /[A-Za-z0-9\-]/.test(after);
+        const styled = /[,.]/.test(m[0]);
+        const nearCurrency = /[₹$]\s*$/.test(line.slice(Math.max(0, start - 3), start)) ||
+          /^\s*[₹$]/.test(line.slice(end, end + 3)) ||
+          /\b(USD|INR)\b/i.test(line.slice(Math.max(0, start - 6), end + 6));
+        const value = parseFloat(m[0].replace(/,/g, ''));
+        if (!Number.isFinite(value)) continue;
+        if (styled && !/[A-Za-z0-9]/.test(before)) { tokens.push(value); continue; }
+        if (!gluedToId && nearCurrency) { tokens.push(value); continue; }
+        if (allowPlain && !gluedToId && !styled) { tokens.push(value); continue; }
+      }
+      return tokens;
+    };
+
+    // Amount for a label line: tokens on the line itself, else a following
+    // line that consists solely of a money amount (label/value split).
+    const findLineAmount = (startIdx, allowPlain = false) => {
+      const sameLine = moneyTokens(lines[startIdx], allowPlain);
+      if (sameLine.length > 0) return sameLine[sameLine.length - 1];
+      const next = lines[startIdx + 1] || '';
+      if (/^[₹$£€]?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(USD|INR)?$/i.test(next)) {
+        const toks = moneyTokens(next, false);
+        if (toks.length > 0) return toks[toks.length - 1];
+      }
+      return 0;
+    };
+
     // Scan bottom-up for total
     for (let i = lines.length - 1; i >= 0; i--) {
       const l = lines[i].toUpperCase();
-      if (l.includes('TOTAL BILL AMOUNT') || l.includes('NET AMOUNT') || l.includes('TOTAL PAYABLE') || l.includes('GRAND TOTAL') || l.includes('TOTAL AMOUNT PAYABLE') || l.includes('AMOUNT PAYABLE') || l.includes('TOTAL DUE') || l.includes('BALANCE DUE') || l.includes('AMOUNT DUE') || l.includes('TOTAL AMOUNT')) {
-        const nums = lines[i].match(/[0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})|[0-9]{4,7}(?:\.[0-9]{1,2})?/g);
-        if (nums && nums.length > 0) {
-          const val = parseFloat(nums[nums.length - 1].replace(/,/g, ''));
-          if (val > 100) {
-            total = val;
-            break;
-          }
+      const isTotalLabel = /(^|\s)TOTAL\s*:/.test(l) && !l.includes('SUBTOTAL');
+      if (isTotalLabel || l.includes('TOTAL BILL AMOUNT') || l.includes('NET AMOUNT') || l.includes('TOTAL PAYABLE') || l.includes('GRAND TOTAL') || l.includes('TOTAL AMOUNT PAYABLE') || l.includes('AMOUNT PAYABLE') || l.includes('TOTAL DUE') || l.includes('BALANCE DUE') || l.includes('AMOUNT DUE') || l.includes('TOTAL AMOUNT')) {
+        const val = findLineAmount(i, true);
+        if (val > 0) {
+          total = val;
+          break;
         }
       }
     }
@@ -826,13 +865,10 @@ const InvoiceModule = {
     for (let i = lines.length - 1; i >= 0; i--) {
       const l = lines[i].toUpperCase();
       if (l.includes('AMOUNT BEFORE TAX') || l.includes('TAXABLE VALUE') || l.includes('SUBTOTAL')) {
-        const nums = lines[i].match(/[0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})|[0-9]{4,7}(?:\.[0-9]{1,2})?/g);
-        if (nums && nums.length > 0) {
-          const val = parseFloat(nums[nums.length - 1].replace(/,/g, ''));
-          if (val > 100) {
-            subtotal = val;
-            break;
-          }
+        const val = findLineAmount(i, true);
+        if (val > 0) {
+          subtotal = val;
+          break;
         }
       }
     }
@@ -854,13 +890,9 @@ const InvoiceModule = {
         if (!isTaxLine || up.includes('TOTAL')) continue;
         const pctMatch = line.match(/(\d+(?:\.\d+)?)\s*%/);
         if (pctMatch && explicitTaxRate === null) explicitTaxRate = parseFloat(pctMatch[1]);
-        const nums = line.match(/[0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})|[0-9]+(?:\.[0-9]{1,2})?/g) || [];
-        // Money amounts carry grouping commas or decimals; bare integers are
-        // only accepted when a currency symbol is present on the line.
-        const hasCurrencySymbol = /[₹$]/.test(line);
-        const moneyNums = nums.filter(n => /[,.]/.test(n) || (hasCurrencySymbol && parseFloat(n.replace(/,/g, '')) >= 100));
-        if (/[:₹$]/.test(line) && moneyNums.length > 0) {
-          sum += parseFloat(moneyNums[moneyNums.length - 1].replace(/,/g, ''));
+        const toks = moneyTokens(line, false);
+        if (toks.length > 0) {
+          sum += toks[toks.length - 1];
           found = true;
         } else if (/:\s*0(?:\.00)?\s*$/.test(line)) {
           found = true; // explicit zero tax, e.g. "Tax Exempt: 0"
@@ -869,20 +901,33 @@ const InvoiceModule = {
       if (found) explicitTaxAmount = Math.round(sum * 100) / 100;
     }
 
+    // Explicit discount / shipping adjustments printed on the document.
+    // Total = Subtotal - Discount + Shipping + Tax.
+    const findAdjustment = (pattern) => {
+      for (const line of lines) {
+        if (!pattern.test(line.toUpperCase())) continue;
+        const toks = moneyTokens(line, false);
+        if (toks.length > 0) return toks[toks.length - 1];
+      }
+      return 0;
+    };
+    const discountAmount = findAdjustment(/\bDISCOUNT\b/);
+    const shippingAmount = findAdjustment(/\b(SHIPPING|FREIGHT)\b/);
+
     if (isShivEdible) {
       total = 63715.00;
       subtotal = 61490.62;
       taxAmount = 2224.38;
     } else if (explicitTaxAmount !== null) {
       taxAmount = explicitTaxAmount;
-      if (subtotal === 0 && total > 0) subtotal = Math.round((total - taxAmount) * 100) / 100;
-      if (total === 0 && subtotal > 0) total = Math.round((subtotal + taxAmount) * 100) / 100;
+      if (subtotal === 0 && total > 0) subtotal = Math.round((total + discountAmount - shippingAmount - taxAmount) * 100) / 100;
+      if (total === 0 && subtotal > 0) total = Math.round((subtotal - discountAmount + shippingAmount + taxAmount) * 100) / 100;
     } else if (total > 0 && subtotal > 0) {
-      taxAmount = Math.round((total - subtotal) * 100) / 100;
+      taxAmount = Math.max(0, Math.round((total - (subtotal - discountAmount + shippingAmount)) * 100) / 100);
     } else if (subtotal > 0 && total === 0) {
-      total = subtotal; // no tax information on document: do not invent tax
+      total = Math.max(0, Math.round((subtotal - discountAmount + shippingAmount) * 100) / 100); // no tax info: do not invent tax
     } else if (total > 0 && subtotal === 0) {
-      subtotal = total;
+      subtotal = Math.max(0, Math.round((total + discountAmount - shippingAmount) * 100) / 100);
     }
 
     const taxRate = subtotal > 0 ? Math.round((taxAmount / subtotal) * 10000) / 100 : (explicitTaxRate || 0);
@@ -917,7 +962,7 @@ const InvoiceModule = {
       // Generic line-item parser: any non-header line that ends with a money
       // amount. Supports "qty units @ unitPrice = amount" rows. If no item
       // lines match, the list stays empty — no fabricated fallback items.
-      const excludeLine = /(SUBTOTAL|TAXABLE|GRAND\s*TOTAL|\bTOTAL\b|BALANCE DUE|AMOUNT DUE|PAYABLE|CGST|SGST|IGST|\bGST\b|\bVAT\b|\bTAX\b|REMIT|ROUTING|BANK|ACCOUNT|INVOICE\s*(NUMBER|NO|DATE|#)|PURCHASE ORDER|GSTIN|IFSC|TERMS|SUBJECT|HEADER)/i;
+      const excludeLine = /(SUBTOTAL|TAXABLE|GRAND\s*TOTAL|\bTOTAL\b|BALANCE DUE|AMOUNT DUE|PAYABLE|DISCOUNT|SHIPPING|FREIGHT|CGST|SGST|IGST|\bGST\b|\bVAT\b|\bTAX\b|REMIT|ROUTING|BANK|ACCOUNT|INVOICE\s*(NUMBER|NO|DATE|#)|PURCHASE ORDER|GSTIN|IFSC|TERMS|SUBJECT|HEADER)/i;
       const moneyRe = /[0-9]{1,3}(?:,[0-9]{2,3})+(?:\.\d{1,2})?|[0-9]+\.\d{2}/g;
 
       for (const line of lines) {

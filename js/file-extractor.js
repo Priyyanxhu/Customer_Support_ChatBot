@@ -62,7 +62,28 @@ const OmniFileExtractor = {
       for (let pageNum = 1; pageNum <= numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
-        const pageText = textContent.items.map(item => item.str).join(' ');
+        // Reconstruct visual lines: group items by baseline y-coordinate,
+        // then order left-to-right within each line. Joining every item with
+        // a space collapses the page into one mega-line, which breaks
+        // label:value parsers (totals, clauses) downstream.
+        const rows = new Map();
+        for (const item of textContent.items) {
+          const str = (item.str || '').trim();
+          if (!str) continue;
+          const y = item.transform && typeof item.transform[5] === 'number' ? item.transform[5] : 0;
+          const x = item.transform && typeof item.transform[4] === 'number' ? item.transform[4] : 0;
+          let key = null;
+          for (const existingY of rows.keys()) {
+            if (Math.abs(existingY - y) <= 3) { key = existingY; break; }
+          }
+          if (key === null) key = y;
+          if (!rows.has(key)) rows.set(key, []);
+          rows.get(key).push({ x, str });
+        }
+        const pageText = [...rows.entries()]
+          .sort((a, b) => b[0] - a[0]) // PDF origin is bottom-left: descending y = top first
+          .map(([, row]) => row.sort((a, b) => a.x - b.x).map(o => o.str).join(' '))
+          .join('\n');
         fullText += pageText + '\n\n';
         extractedWords += (pageText.match(/\S+/g) || []).length;
       }
